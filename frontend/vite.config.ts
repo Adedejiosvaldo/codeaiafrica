@@ -30,12 +30,14 @@ function pyodideCore(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), pyodideCore()],
   worker: { format: "es" },
   optimizeDeps: { exclude: ["pyodide"] },
   server: {
-    port: 5173,
-    proxy: { "/api": "http://127.0.0.1:8000" },
+    port: mode === "vercel" ? Number(process.env.PORT || 5173) : 5173,
+    host: mode === "vercel" ? "127.0.0.1" : undefined,
+    strictPort: mode === "vercel",
+    proxy: mode === "vercel" ? undefined : { "/api": "http://127.0.0.1:8000" },
   },
-});
+}));

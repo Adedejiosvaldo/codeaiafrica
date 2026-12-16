@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import select
 
-from .config import Config, config as default_config
+from .config import Config, config as default_config, hosted_on_vercel
 from .db import Database
 from .models import AdminUser, Settings
 from .routers import admin, ai, community, learner, messages, public
@@ -96,7 +96,8 @@ def create_app(cfg: Config | None = None):
     app.state.limiter = RateLimiter()
     app.state.http = make_client()
     app.state.mailer = SMTPMailer(cfg)
-    bootstrap(app.state.db, cfg)
+    if not hosted_on_vercel():
+        bootstrap(app.state.db, cfg)
 
     # Compress responses: the in-browser Python download shrinks by about two thirds
     app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
@@ -125,7 +126,7 @@ def create_app(cfg: Config | None = None):
         return status
 
     dist = cfg.frontend_dist
-    if dist.is_dir():
+    if not hosted_on_vercel() and dist.is_dir():
         @app.get("/{path:path}", include_in_schema=False)
         def spa(path: str):
             if path.startswith("api/"):

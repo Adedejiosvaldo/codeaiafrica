@@ -1,8 +1,8 @@
 # Akada Labs
 
 The platform and course materials for Akada Labs, a free 12-week practical AI course for Nigerian beginners.
-The original plan is in [`docs/build-specs.md`](docs/build-specs.md). To put it online, follow
-[`deploy/DEPLOY.md`](deploy/DEPLOY.md).
+The original plan is in [`docs/build-specs.md`](docs/build-specs.md). See the
+[Vercel guide](deploy/VERCEL.md) or the [VPS guide](deploy/DEPLOY.md) for deployment.
 
 ## What's here
 

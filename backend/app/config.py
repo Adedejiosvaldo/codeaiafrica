@@ -12,10 +12,32 @@ def _secret_key():
     key = os.environ.get("SECRET_KEY")
     if key:
         return key
-    if os.environ.get("ENV", "development") == "production":
+    if _environment() == "production":
         sys.exit("SECRET_KEY must be set in production.")
     # Development only: sessions reset whenever the server restarts.
     return secrets.token_urlsafe(32)
+
+
+def hosted_on_vercel():
+    return os.environ.get("VERCEL_ENV") in {"preview", "production"}
+
+
+def _environment():
+    return env("ENV", "production" if hosted_on_vercel() else "development")
+
+
+def _database_url():
+    url = env("DATABASE_URL")
+    if hosted_on_vercel() and (not url or url.startswith("sqlite:")):
+        raise RuntimeError("Vercel deployments require a persistent DATABASE_URL.")
+    if url and url.startswith(("postgres://", "postgresql://")):
+        return "postgresql+psycopg://" + url.split("://", 1)[1]
+    return url or f"sqlite:///{BACKEND_DIR / 'akada.db'}"
+
+
+def _public_url():
+    deployment_host = env("VERCEL_URL")
+    return env("PUBLIC_URL", f"https://{deployment_host}" if deployment_host else "http://localhost:5173")
 
 
 def env(name, default=None):
@@ -32,19 +54,19 @@ def env_int(name, default):
 
 @dataclass
 class Config:
-    env: str = field(default_factory=lambda: env("ENV", "development"))
-    database_url: str = field(default_factory=lambda: env("DATABASE_URL", f"sqlite:///{BACKEND_DIR / 'akada.db'}"))
+    env: str = field(default_factory=_environment)
+    database_url: str = field(default_factory=_database_url)
     secret_key: str = field(default_factory=_secret_key)
     admin_email: str | None = field(default_factory=lambda: env("ADMIN_EMAIL"))
     admin_password: str | None = field(default_factory=lambda: env("ADMIN_PASSWORD"))
     # Where the built frontend lives; served at / when present.
     frontend_dist: Path = field(default_factory=lambda: Path(env("FRONTEND_DIST", BACKEND_DIR.parent / "frontend" / "dist")))
     # The public site address, used to build learner links in emails and exports.
-    public_url: str = field(default_factory=lambda: env("PUBLIC_URL", "http://localhost:5173"))
+    public_url: str = field(default_factory=_public_url)
     session_days: int = 7
 
     # Document chunker (github.com/Adedejiosvaldo/rag-chunker). Unset = chunking turned off.
-    chunker_url: str | None = field(default_factory=lambda: env("CHUNKER_URL"))
+    chunker_url: str | None = field(default_factory=lambda: env("CHUNKER_SERVICE_URL") or env("CHUNKER_URL"))
 
     # AI provider for chat, through an OpenAI-compatible API. The key never leaves the server.
     ai_base_url: str = field(default_factory=lambda: env("AI_BASE_URL", "https://api.groq.com/openai/v1"))

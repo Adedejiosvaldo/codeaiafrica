@@ -116,7 +116,7 @@ def migrate():
     from .main import add_missing_columns
 
     ini = AlembicConfig(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
-    ini.set_main_option("sqlalchemy.url", config.database_url)
+    ini.set_main_option("sqlalchemy.url", config.database_url.replace("%", "%%"))
     db = Database(config.database_url)
     tables = set(inspect(db.engine).get_table_names())
     if tables and "alembic_version" not in tables:

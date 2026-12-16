@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "backend": {
+      "root": "backend",
+      "framework": "fastapi",
+      "entrypoint": "app.main:app",
+      "bindings": [
+        { "type": "service", "service": "chunker", "format": "url", "env": "CHUNKER_SERVICE_URL" }
+      ]
+    },
+    "frontend": {
+      "root": "frontend",
+      "framework": "vite",
+      "devCommand": "npm run dev -- --mode vercel",
+      "rewrites": [
+        { "source": "/((?!@|.*\\.).*)", "destination": "/index.html" }
+      ]
+    },
+    "chunker": {
+      "root": "deploy/chunker",
+      "runtime": "container",
+      "entrypoint": "Dockerfile.vercel"
+    }
+  },
+  "rewrites": [
+    { "source": "/api", "destination": { "service": "backend" } },
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}
