@@ -17,21 +17,20 @@ export default function DemoDay() {
   const config = usePublicConfig();
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6">
-      <section className="relative overflow-hidden rounded-[32px] bg-[#06120c] px-6 py-14 text-white sm:px-12">
-        <div aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgb(246_196_83/0.3),transparent)]" />
-        <p className="text-sm font-semibold text-sun-300">Free and open to everyone</p>
+      <section className="relative overflow-hidden rounded-[32px] bg-sun-300 px-6 py-14 text-brand-900 sm:px-12">
+        <p className="text-sm font-semibold text-brand-900/75">Free and open to everyone</p>
         <h1 className="mt-2 max-w-2xl text-4xl font-extrabold tracking-tight sm:text-6xl">Akada Labs demo day</h1>
-        <p className="mt-4 max-w-xl text-lg text-white/70">
+        <p className="mt-4 max-w-xl text-lg text-brand-900/80">
           Watch new AI builders from across Nigeria show tools they built in 12 weeks, live. Come to cheer them on, hire, partner or fund.
         </p>
-        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-white/80">
-          <li className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-sun-300" aria-hidden /> {config?.demo_day || "Date to be announced"}</li>
-          <li className="flex items-center gap-2"><Clock className="h-4 w-4 text-sun-300" aria-hidden /> 90 minutes</li>
-          <li className="flex items-center gap-2"><Video className="h-4 w-4 text-sun-300" aria-hidden /> Online</li>
+        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-medium text-brand-900/85">
+          <li className="flex items-center gap-2"><CalendarDays className="h-4 w-4" aria-hidden /> {config?.demo_day || "Date to be announced"}</li>
+          <li className="flex items-center gap-2"><Clock className="h-4 w-4" aria-hidden /> 90 minutes</li>
+          <li className="flex items-center gap-2"><Video className="h-4 w-4" aria-hidden /> Online</li>
         </ul>
         <div className="mt-8 flex flex-wrap gap-3">
-          <AButton href="#register" variant="sun" size="lg">Register to watch <ArrowRight className="h-4 w-4" aria-hidden /></AButton>
-          <LinkButton to="/showcase" variant="ghost" size="lg" className="border border-white/15 text-white hover:bg-white/10 hover:text-white">See the projects</LinkButton>
+          <AButton href="#register" size="lg" className="!bg-brand-900 !text-sun-300 hover:!bg-brand-700">Register to watch <ArrowRight className="h-4 w-4" aria-hidden /></AButton>
+          <LinkButton to="/showcase" variant="ghost" size="lg" className="border-2 border-brand-900 !text-brand-900 hover:!bg-brand-900/10">See the projects</LinkButton>
         </div>
       </section>
 

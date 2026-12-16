@@ -28,7 +28,7 @@ export default function LabPage() {
     return <div className="grid min-h-dvh place-items-center px-4"><ErrorState message={error.message}
       action={<LinkButton to={`/learn/${token}`} variant="secondary">Back to your dashboard</LinkButton>} /></div>;
   }
-  if (!data) return <div className="min-h-dvh"><PageLoader /></div>;
+  if (!data) return <div className="akada-ui min-h-dvh"><PageLoader /></div>;
   return <LabWorkspace lab={data} token={token} />;
 }
 
@@ -146,7 +146,7 @@ function LabWorkspace({ lab, token }: { lab: Lab; token: string }) {
   );
 
   return (
-    <div className="flex h-dvh flex-col bg-paper">
+    <div className="akada-ui flex h-dvh flex-col">
       <TopBar lab={lab} token={token} index={index} passed={passed} status={py.status} detail={py.detail} restart={py.restart} aiLeft={aiLeft} />
 
       {/* Phones and tablets: two tabs. Desktop: resizable split. */}
@@ -189,9 +189,9 @@ function TopBar({ lab, token, index, passed, status, detail, restart, aiLeft }:
   { lab: Lab; token: string; index: number; passed: string[]; status: string; detail: string; restart: () => void;
     aiLeft: { remaining: number; limit: number } | null }) {
   const pill = {
-    loading: { dot: "bg-sun-500 animate-pulse", text: detail || "Starting Python" },
-    ready: { dot: "bg-brand-500", text: "Python ready" },
-    running: { dot: "bg-sun-500 animate-pulse", text: "Running" },
+    loading: { dot: "bg-[#f6c453] animate-pulse", text: detail || "Starting Python" },
+    ready: { dot: "bg-[#16a35f]", text: "Python ready" },
+    running: { dot: "bg-[#f6c453] animate-pulse", text: "Running" },
     error: { dot: "bg-clay-500", text: "Python stopped" },
   }[status] ?? { dot: "bg-line-strong", text: status };
   return (
@@ -281,8 +281,8 @@ function Instructions({ lab, step, index, passed, unlocked, goTo, hintOpen, setH
                 <button onClick={() => goTo(i)} disabled={!open} title={`${i + 1}. ${s.title}${open ? "" : " (locked)"}`}
                   aria-current={i === index ? "step" : undefined} aria-label={`Step ${i + 1}: ${s.title}${done ? ", passed" : ""}`}
                   className={cx("flex h-2 w-full rounded-full transition-[background-color,box-shadow] duration-150 disabled:cursor-not-allowed",
-                    done ? "bg-brand-500" : i === index ? "bg-sun-300" : "bg-line",
-                    i === index && "ring-2 ring-sun-300/50 ring-offset-1")} />
+                    done ? "bg-ink" : i === index ? "bg-[#3d6bff]" : "bg-line",
+                    i === index && "ring-2 ring-[#3d6bff]/30 ring-offset-1")} />
               </li>
             );
           })}
@@ -294,7 +294,7 @@ function Instructions({ lab, step, index, passed, unlocked, goTo, hintOpen, setH
           {index === 0 && (
             <div className="mb-7 rounded-2xl bg-brand-50/70 p-4 text-[15px] text-ink-soft">
               <p className="font-semibold text-ink">Welcome to the interactive lab</p>
-              <p className="mt-1">{lab.intro}</p>
+              <p className="mt-1">{inline(lab.intro)}</p>
               <p className="mt-2 text-sm lg:hidden">Use the <b>Code</b> tab to write and run your code. It works on a phone, but a laptop or tablet with a keyboard is easier.</p>
               <p className="mt-2 hidden text-sm lg:block">Shortcuts: <kbd className="rounded bg-card px-1.5 font-mono text-xs ring-1 ring-line">Ctrl</kbd> + <kbd className="rounded bg-card px-1.5 font-mono text-xs ring-1 ring-line">Enter</kbd> runs, <kbd className="rounded bg-card px-1.5 font-mono text-xs ring-1 ring-line">Shift</kbd> + <kbd className="rounded bg-card px-1.5 font-mono text-xs ring-1 ring-line">Enter</kbd> checks.</p>
             </div>
@@ -307,15 +307,15 @@ function Instructions({ lab, step, index, passed, unlocked, goTo, hintOpen, setH
 
           <Markdown text={step.body} className="mt-5 text-[16px] text-ink-soft" />
 
-          <section className="mt-7 rounded-2xl border border-sun-300/70 bg-sun-100/50 p-5">
-            <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#7a5300]"><Target className="h-4 w-4" aria-hidden /> Your task</p>
+          <section className="mt-7 rounded-[14px] border border-[#e6e8eb] bg-[#f7f7f8] p-5">
+            <p className="flex items-center gap-2 text-[15px] font-medium text-ink"><Target className="h-4 w-4" aria-hidden /> Your task</p>
             <p className="mt-2 text-[16px] leading-relaxed text-ink">{inline(step.task)}</p>
           </section>
 
           <div className="mt-4 space-y-2">
             <button onClick={() => setHintOpen(!hintOpen)} aria-expanded={hintOpen}
               className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink-soft ring-1 ring-line transition-[background-color] duration-150 hover:bg-paper">
-              <Lightbulb className="h-4 w-4 text-sun-500" aria-hidden /> {hintOpen ? "Hide the hint" : "Stuck? Show a hint"}
+              <Lightbulb className="h-4 w-4 text-ink" aria-hidden /> {hintOpen ? "Hide the hint" : "Stuck? Show a hint"}
             </button>
             <Collapse open={hintOpen}>
               <pre className="whitespace-pre-wrap rounded-xl bg-paper px-4 py-3 font-mono text-[13.5px] leading-relaxed text-ink">{step.hint}</pre>
@@ -357,7 +357,7 @@ function EditorPane({ step, index, code, setCode, run, check, reset, busy, statu
       <div className="flex shrink-0 items-center gap-2 border-b border-line bg-paper px-2 py-1.5 sm:px-3">
         <span className="flex items-center gap-2 rounded-t-lg border-b-2 border-brand-600 bg-card px-3 py-1.5 font-mono text-[13px] font-medium">
           <Code2 className="h-3.5 w-3.5 text-brand-600" aria-hidden /> step{index + 1}.py
-          {isPassed && <CheckCircle2 className="h-3.5 w-3.5 text-brand-600" aria-label="passed" />}
+          {isPassed && <CheckCircle2 className="h-3.5 w-3.5 text-[#16794a]" aria-label="passed" />}
         </span>
         <div className="ml-auto flex items-center gap-1">
           <Button size="sm" variant="ghost" onClick={reset} title="Go back to the starting code"><RotateCcw className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Reset</span></Button>
@@ -373,9 +373,9 @@ function EditorPane({ step, index, code, setCode, run, check, reset, busy, statu
       </div>
 
       {/* Output console */}
-      <section className="flex h-[38%] min-h-[150px] shrink-0 flex-col border-t border-line bg-[#0d1f16] text-[#e6efe9]" aria-label="Output">
+      <section className="flex h-[38%] min-h-[150px] shrink-0 flex-col border-t border-line bg-[#111315] text-[#e6e8eb]" aria-label="Output">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/60"><Terminal className="h-3.5 w-3.5" aria-hidden /> Output</p>
+          <p className="flex items-center gap-2 text-[13px] font-medium text-white/60"><Terminal className="h-3.5 w-3.5" aria-hidden /> Output</p>
           <div className="flex items-center gap-1">
             {running && slow && (
               <button onClick={stop} className={cx("flex items-center gap-1.5 rounded-full bg-clay-500 px-3 py-1 text-xs font-semibold text-white transition-[scale] duration-150", PRESS)}>
@@ -391,7 +391,7 @@ function EditorPane({ step, index, code, setCode, run, check, reset, busy, statu
         </div>
         {result && (
           <div className={cx("flex items-start gap-2.5 px-4 py-3 text-sm font-semibold",
-            result.kind === "pass" ? "bg-brand-600 text-white" : "bg-clay-500/90 text-white")} role="status">
+            result.kind === "pass" ? "bg-[#16794a] text-white" : "bg-[#b42318] text-white")} role="status">
             {result.kind === "pass" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />}
             <span>{result.kind === "pass" ? "Step passed. Go to the next step when you're ready." : result.text}</span>
           </div>
@@ -437,7 +437,7 @@ function CompleteDialog({ lab, onReview, onHome }: { lab: Lab; onReview: () => v
     <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4 backdrop-blur-[2px]">
       <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="done-title"
         className="animate-rise w-full max-w-md rounded-[28px] bg-card p-7 text-center shadow-lift outline-none">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-sun-100 text-[#8a5d00]"><PartyPopper className="h-8 w-8" aria-hidden /></span>
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#f3f4f6] text-ink"><PartyPopper className="h-8 w-8" aria-hidden /></span>
         <h2 id="done-title" className="mt-4 text-2xl font-bold">Week {lab.week} complete!</h2>
         <p className="mt-2 text-ink-soft">
           You passed all {steps.length} steps.{" "}
@@ -445,7 +445,7 @@ function CompleteDialog({ lab, onReview, onHome }: { lab: Lab; onReview: () => v
             : "Now do part 2 of this week (the notebook), and submit its completion code on the week page."}
         </p>
         <ul className="mt-5 space-y-1.5 text-left text-sm">
-          {steps.map((t) => <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-brand-600" aria-hidden /> {t}</li>)}
+          {steps.map((t) => <li key={t} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-[#16794a]" aria-hidden /> {t}</li>)}
         </ul>
         <div className="mt-7 flex flex-col gap-2 sm:flex-row">
           <Button variant="secondary" className="flex-1" onClick={onReview}>Review my code</Button>

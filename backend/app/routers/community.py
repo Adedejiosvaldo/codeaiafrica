@@ -19,10 +19,12 @@ public = APIRouter(prefix="/api", tags=["public"])
 admin_router = APIRouter(prefix="/api/admin", tags=["admin"])
 
 BRIEFS = {
-    "pidgin-sentiment": "Pidgin sentiment checker",
+    "shop-assistant": "Shop assistant",
+    "spending-tracker": "Spending tracker",
+    "lecture-notes": "Ask your lecture notes",
+    "tenancy-helper": "Tenancy helper",
+    "job-helper": "Job application helper",
     "market-price-agent": "Market price agent",
-    "ask-the-law": "Ask-the-law bot",
-    "bank-alert-parser": "Bank alert parser",
     "own": "My own idea",
 }
 
@@ -47,7 +49,7 @@ def save_reflection(week: int, body: ReflectionIn, learner: Learner = Depends(ge
 
 
 class CapstoneIn(BaseModel):
-    brief: Literal["pidgin-sentiment", "market-price-agent", "ask-the-law", "bank-alert-parser", "own"]
+    brief: Literal["shop-assistant", "spending-tracker", "lecture-notes", "tenancy-helper", "job-helper", "market-price-agent", "own"]
     title: str = Field(min_length=3, max_length=120)
     description: str = Field(min_length=20, max_length=1500)
     public: bool = False
@@ -118,7 +120,7 @@ def showcase(db: Session = Depends(get_db)):
         learner = db.get(Learner, c.learner_id)
         link = db.scalar(select(Submission.value).where(Submission.learner_id == c.learner_id, Submission.week == 11))
         items.append({"id": c.id, "maker": short_name(learner.name), "title": c.title, "description": c.description,
-                      "brief": BRIEFS[c.brief], "url": link if link and link.startswith("http") else None})
+                      "brief": BRIEFS.get(c.brief, "My own idea"), "url": link if link and link.startswith("http") else None})
     s = db.scalar(select(Settings))
     return {"cohort": s.cohort_name, "demo_day": s.demo_day, "items": items}
 
@@ -207,7 +209,7 @@ def demo_registrations(admin: AdminUser = Depends(require_admin), db: Session = 
     return {
         "registrations": [{"id": r.id, "name": r.name, "email": r.email, "organisation": r.organisation,
                            "created_at": r.created_at} for r in regs],
-        "capstones": [{"learner": name, "title": c.title, "brief": BRIEFS[c.brief], "public": c.public}
+        "capstones": [{"learner": name, "title": c.title, "brief": BRIEFS.get(c.brief, "My own idea"), "public": c.public}
                       for c, name in capstones],
     }
 

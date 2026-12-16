@@ -115,7 +115,7 @@ assert cited & set(used), "The answer cites chunks that weren't in the context. 
 
 When it goes wrong, ask: was it **retrieval** (the right chunk wasn't found) or **generation** (the right chunk was there, but the answer was still wrong)? Print `retrieve(question)` to see what the model was given.
 
-This is also the week to **choose your capstone**. You'll pick it on your dashboard's week 9 page.""",
+In week 9 you'll **choose your capstone**, on your dashboard's week 9 page. An ask-your-documents agent like this one is a good option.""",
             "task": "Find a question your bot answers badly. Store it in `bad_question`, and write 2 or more sentences in `notes`: what went wrong, and was retrieval or generation to blame?",
             "starter": "bad_question = \"\"\nprint(answer_question(bad_question)[0] if bad_question else \"Set bad_question first\")\n\nnotes = \"\"\"\n\n\"\"\"\n",
             "check": """assert isinstance(bad_question, str) and len(bad_question.split()) >= 2, "Write the question you tried in bad_question."

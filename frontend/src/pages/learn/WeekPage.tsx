@@ -1,17 +1,22 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Circle, Clock, ExternalLink, Laptop, Lock, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Circle, Clock, Laptop, Lock, Play } from "lucide-react";
 import { useLearner } from "../../components/LearnerLayout";
 import { STATUS_LABEL, SubmitForm } from "../../components/learner-widgets";
 import { CapstoneCard, ReflectionCard } from "../../components/week-extras";
-import { AButton, Badge, Card, LinkButton } from "../../components/ui";
+import { Badge, Card, LinkButton } from "../../components/ui";
 import { formatDate } from "../../lib/labels";
 import { hours, prettyDate, weekStatus } from "../../lib/learner";
-import { labLink } from "../../lib/links";
 
-const HOW_TO: Record<"code" | "link", string[]> = {
+const HOW_TO: Record<"lab" | "link" | "code", string[]> = {
+  lab: [
+    "Join Saturday's live session, where we build the first piece together.",
+    "Open the lab. Python runs in your browser, nothing to install.",
+    "Work through each step. Check says PASS or tells you what to fix.",
+    "Pass the last step and the week is done.",
+  ],
   code: [
-    "Open the lab and put the email you applied with in the first cell.",
-    "Work through each exercise. Every check cell prints PASS or a hint.",
+    "Open the notebook and put the email you applied with in the first cell.",
+    "Work through each exercise until every check prints PASS.",
     "Run the last cell to get your completion code.",
     "Paste the code here and submit.",
   ],
@@ -31,7 +36,6 @@ export default function WeekPage() {
   if (!week) return <p className="py-20 text-center text-ink-soft">There's no week {n}. <Link to={base} className="font-semibold text-brand-700">Go back home</Link></p>;
 
   const status = weekStatus(week, data);
-  const lab = labLink(week);
   const prev = data.weeks.find((w) => w.week === week.week - 1);
   const next = data.weeks.find((w) => w.week === week.week + 1);
   const sessionDate = new Date(data.start_date + "T12:00:00");
@@ -64,7 +68,7 @@ export default function WeekPage() {
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <Card className="p-5 sm:p-6">
-            <h2 className="text-lg font-bold">What you'll do</h2>
+            <h2 className="text-lg font-medium tracking-[-0.01em]">What you'll do</h2>
             <ul className="mt-4 space-y-3">
               {week.objectives.map((o) => (
                 <li key={o} className="flex gap-3">
@@ -76,11 +80,11 @@ export default function WeekPage() {
             </ul>
           </Card>
           <Card className="p-5 sm:p-6">
-            <h2 className="text-lg font-bold">How to finish this week</h2>
+            <h2 className="text-lg font-medium tracking-[-0.01em]">How to finish this week</h2>
             <ol className="mt-4 space-y-4">
               {HOW_TO[week.kind].map((step, i) => (
                 <li key={step} className="flex gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-paper font-display text-sm font-bold text-ink-soft ring-1 ring-line">{i + 1}</span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-sm font-medium text-ink ring-1 ring-line">{i + 1}</span>
                   <span className="pt-0.5 text-ink-soft">{step}</span>
                 </li>
               ))}
@@ -95,43 +99,22 @@ export default function WeekPage() {
             {week.interactive ? (
               <>
                 <LinkButton to={`${base}/lab/${week.week}`} size="lg" className="w-full">
-                  <Play className="h-4 w-4 fill-current" aria-hidden /> {week.done ? "Open the interactive lab" : "Start the interactive lab"}
+                  <Play className="h-4 w-4 fill-current" aria-hidden /> {week.done ? "Open the lab" : "Start the lab"}
                 </LinkButton>
-                {week.lab_submits ? (
-                  <>
-                    <p className="mt-2 text-center text-xs text-ink-faint">Step-by-step, with Python running in your browser. Passing every step submits this week.</p>
-                    {lab && (
-                      <a href={lab.href} target="_blank" rel="noopener" className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">
-                        Prefer a notebook? {lab.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                      </a>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <p className="mt-2 text-center text-xs text-ink-faint">Part 1: the ideas, step by step in your browser.</p>
-                    {lab && (
-                      <AButton href={lab.href} target="_blank" rel="noopener" variant="secondary" size="lg" className="mt-3 w-full">
-                        Part 2: open the notebook <ExternalLink className="h-4 w-4" aria-hidden />
-                      </AButton>
-                    )}
-                    <p className="mt-2 text-center text-xs text-ink-faint">Part 2 needs a free GPU on Kaggle. Its completion code submits the week.</p>
-                  </>
-                )}
+                <p className="mt-2 text-center text-xs text-ink-faint">Step by step, with Python running in your browser.</p>
               </>
-            ) : lab && (
-              <AButton href={lab.href} target={lab.href.startsWith("/try") ? undefined : "_blank"} rel="noopener" size="lg" className="w-full">
-                {lab.label} <ExternalLink className="h-4 w-4" aria-hidden />
-              </AButton>
-            )}
+            ) : week.kind === "lab" ? (
+              <p className="rounded-lg border border-[#e6e8eb] px-4 py-3 text-[14px] text-[#5d636c]">This week's lab is on the way. It'll be here before the live session.</p>
+            ) : null}
             {status === "upcoming" && (
               <p className="mt-3 flex items-center gap-2 rounded-xl bg-paper px-3 py-2.5 text-sm text-ink-soft">
                 <Lock className="h-4 w-4 shrink-0" aria-hidden /> This week hasn't started yet. You can look ahead.
               </p>
             )}
-            <div className={lab ? "mt-5 border-t border-line pt-5" : ""}>
+            <div className={week.interactive || week.kind === "lab" ? "mt-5 border-t border-line pt-5" : ""}>
               {week.done && week.value && (
                 <div className="mb-4 rounded-xl bg-brand-50 px-3.5 py-3 text-sm">
-                  <p className="flex items-center gap-1.5 font-semibold text-brand-700"><CheckCircle2 className="h-4 w-4" aria-hidden /> Submitted {formatDate(week.submitted_at)}</p>
+                  <p className="flex items-center gap-1.5 font-medium text-[#16794a]"><CheckCircle2 className="h-4 w-4" aria-hidden /> Submitted {formatDate(week.submitted_at)}</p>
                   <p className="mt-1 font-mono text-ink [overflow-wrap:anywhere]">{week.value}</p>
                 </div>
               )}

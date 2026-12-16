@@ -95,7 +95,7 @@ def seed_demo():
             s.flush()
             done = rng.randint(1, 4)
             for w in course.WEEKS[:done]:
-                value = "https://x.com/demo/status/1" if w["kind"] == "link" else "AK-W00-DEMO00"
+                value = "https://huggingface.co/spaces/demo/agent" if w["kind"] == "link" else "Lab passed"
                 day = start + timedelta(weeks=w["week"] - 1, days=rng.randint(0, 6))
                 when = min(datetime.combine(day, datetime.min.time(), timezone.utc) + timedelta(hours=rng.randint(8, 22)), now())
                 s.add(Submission(learner_id=learner.id, week=w["week"], value=value, created_at=when))

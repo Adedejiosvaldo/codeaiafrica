@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardList, Lock } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { useLearner } from "../../components/LearnerLayout";
 import { Badge, Card, LinkButton } from "../../components/ui";
 
@@ -17,7 +17,7 @@ export default function QuizHub() {
           return (
             <Card key={phase} className="flex flex-col p-6">
               <div className="flex items-start justify-between gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-700"><ClipboardList className="h-5 w-5" aria-hidden /></span>
+                
                 <Badge tone={s.done ? "brand" : s.open ? "sun" : "neutral"}>{s.done ? "Done" : s.open ? "Ready" : "Opens in week 12"}</Badge>
               </div>
               <h2 className="mt-4 text-xl font-bold">{title} quiz</h2>

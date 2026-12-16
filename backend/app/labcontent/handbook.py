@@ -18,7 +18,7 @@ Using AI models in the labs
 Some labs call AI models. These calls go through the Akada Labs server, which keeps the API key secret. Each learner can make a limited number of AI calls per day, and the count resets at midnight Lagos time. If you send exactly the same request again on the same day, you get the saved answer and it does not use up a call. Never paste personal information, such as phone numbers or bank details, into a prompt.
 
 Your capstone project
-In week 9 you choose a capstone project. You can pick a brief, such as a Pidgin sentiment checker, a market price agent, an ask-the-law bot or a bank alert parser, or you can propose your own idea. In week 11 you deploy it for free on Hugging Face Spaces, so anyone can use it from a link.
+In week 9 you choose a capstone project. You can pick a brief, such as a shop assistant, a spending tracker, an ask-your-lecture-notes agent or a tenancy helper, or you can propose your own idea. In week 11 you put it online for free, on Hugging Face Spaces or as a Telegram bot, so anyone can use it from a link.
 
 Demo day
 Demo day is the final session. Each learner has 3 minutes to show their tool working live, followed by 1 minute of questions. Guests include AI practitioners, funders and community partners. Demo day is open to the public, and it is a good place to meet people who hire.

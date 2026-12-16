@@ -1,4 +1,4 @@
-import { Children, createContext, isValidElement, useCallback, useContext, useState } from "react";
+import { Children, createContext, isValidElement, useCallback, useContext, useId, useState } from "react";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
 import { Link } from "react-router-dom";
 import type { LinkProps } from "react-router-dom";
@@ -12,16 +12,30 @@ export function cx(...parts: (string | false | null | undefined)[]) {
 
 /* ------------------------------------------------------------------ brand */
 
-export function Logo({ className = "", light = false }: { className?: string; light?: boolean }) {
+/**
+ * The Akada mark: a lowercase "a" over a two-part underline, and the wordmark underlined the same way.
+ * The split is where GPT-4o's tokenizer splits the name: "ak" | "ada" (2:3). See docs/design/brand.md.
+ */
+export function Logo({ className = "", light = false, descriptor = "Labs" }: { className?: string; light?: boolean; descriptor?: string }) {
+  const gid = `akada-g${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const fg = light ? "#111315" : "#ffffff";
   return (
-    <span className={cx("inline-flex items-center gap-2 font-display text-[19px] font-bold tracking-tight", className)}>
+    <span className={cx("inline-flex items-center gap-2 whitespace-nowrap text-[20px] leading-none", className)}>
       <svg viewBox="0 0 64 64" className="h-7 w-7 shrink-0" aria-hidden>
-        <rect width="64" height="64" rx="16" fill={light ? "#f6c453" : "#0b5d3b"} />
-        <path d="M20 46 32 16l12 30M24.5 36h15" stroke={light ? "#0a2e1f" : "#f6c453"} strokeWidth="6" fill="none"
-          strokeLinecap="round" strokeLinejoin="round" />
+        <defs>
+          <linearGradient id={gid} gradientUnits="userSpaceOnUse" x1="14" x2="50" y1="0" y2="0">
+            <stop offset="0" stopColor="#f6c453" /><stop offset=".55" stopColor="#ff8a5c" /><stop offset="1" stopColor="#3d6bff" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="16" fill={light ? "#ffffff" : "#111315"} />
+        <circle cx="29.5" cy="29" r="9.5" fill="none" stroke={fg} strokeWidth="5.5" />
+        <rect x="36.5" y="16.5" width="5.5" height="22" rx="2.75" fill={fg} />
+        <rect x="14" y="45" width="13" height="5" rx="2.5" fill={`url(#${gid})`} />
+        <rect x="30" y="45" width="20" height="5" rx="2.5" fill={`url(#${gid})`} />
       </svg>
-      <span className={light ? "text-white" : "text-ink"}>
-        Akada<span className={light ? "text-sun-300" : "text-brand-600"}> Labs</span>
+      <span className={cx("font-sans font-semibold tracking-[-0.05em]", light ? "text-white" : "text-[#111315]")}>
+        <span className="akada-t akada-t1">ak</span><span className="akada-t akada-t2">ada</span>
+        {descriptor && <span className={cx("ml-[0.22em] font-normal tracking-[-0.03em]", light ? "text-white/60" : "text-[#6b7178]")}>{descriptor}</span>}
       </span>
     </span>
   );

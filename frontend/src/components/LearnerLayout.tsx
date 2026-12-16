@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useOutletContext, useParams } from "react-router-dom";
-import { ClipboardList, Home, Map, Play } from "lucide-react";
+import { ArrowRight, ClipboardList, Home, Map } from "lucide-react";
 import type { LearnerDashboard } from "../lib/types";
 import { useApi } from "../lib/useApi";
 import { nextWeek } from "../lib/learner";
@@ -37,7 +37,7 @@ export default function LearnerLayout() {
   ];
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr] print:block">
+    <div className="akada-ui min-h-dvh lg:grid lg:grid-cols-[264px_1fr] print:block">
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-card px-3 py-5 lg:flex print:hidden">
         <Link to={base} className="px-3"><Logo /></Link>
@@ -52,16 +52,16 @@ export default function LearnerLayout() {
           ))}
         </nav>
         {up && (
-          <Link to={`${base}/week/${up.week}`} className="mx-1 mt-6 block rounded-2xl bg-brand-900 p-4 text-white transition-[background-color] duration-150 hover:bg-brand-700">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-sun-300">Up next · Week {up.week}</p>
-            <p className="mt-1 font-semibold leading-snug">{up.title}</p>
-            <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-sun-300"><Play className="h-3.5 w-3.5" aria-hidden /> Continue</p>
+          <Link to={`${base}/week/${up.week}`} className="group mx-1 mt-6 block rounded-[14px] border border-[#e6e8eb] bg-[#f7f7f8] p-4 transition-[border-color] duration-150 hover:border-[#d5d8dc]">
+            <p className="text-[13px] text-[#6b7178]">Up next · Week {up.week}</p>
+            <p className="mt-1 font-medium leading-snug tracking-[-0.01em]">{up.title}</p>
+            <p className="mt-3 flex items-center gap-1.5 text-sm font-medium">Continue <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden /></p>
           </Link>
         )}
         <div className="mt-auto flex items-center gap-3 border-t border-line px-3 pt-4">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sun-100 text-sm font-bold text-[#7a5300]">{initials(data.name)}</span>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f3f4f6] text-sm font-semibold text-ink">{initials(data.name)}</span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{data.name}</p>
+            <p className="truncate text-sm font-medium">{data.name}</p>
             <p className="truncate text-xs text-ink-faint">{data.email}</p>
           </div>
         </div>
@@ -70,7 +70,7 @@ export default function LearnerLayout() {
       {/* Mobile top bar */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-card/90 px-4 backdrop-blur lg:hidden print:hidden">
         <Link to={base}><Logo /></Link>
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-sun-100 text-xs font-bold text-[#7a5300]" aria-label={data.name}>{initials(data.name)}</span>
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-[#f3f4f6] text-xs font-semibold text-ink" aria-label={data.name}>{initials(data.name)}</span>
       </header>
 
       <main className="min-w-0 px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-9 print:p-0">

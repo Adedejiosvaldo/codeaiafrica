@@ -7,7 +7,7 @@ export function Markdown({ text, className = "" }: { text: string; className?: s
   parts.forEach((part, i) => {
     if (i % 2 === 1) {
       blocks.push(
-        <pre key={i} className="overflow-x-auto rounded-xl bg-[#0d1f16] px-4 py-3.5 font-mono text-[13.5px] leading-relaxed text-[#e6efe9]">
+        <pre key={i} className="overflow-x-auto rounded-xl bg-[#111315] px-4 py-3.5 font-mono text-[13.5px] leading-relaxed text-[#e6e8eb]">
           <code>{part.replace(/\n$/, "")}</code>
         </pre>,
       );

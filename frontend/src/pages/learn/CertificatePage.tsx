@@ -17,7 +17,7 @@ export default function CertificatePage() {
   if (!data.available) {
     return (
       <div className="mx-auto max-w-lg py-16 text-center">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-sun-100 text-[#8a5d00]"><Lock className="h-6 w-6" aria-hidden /></span>
+        <Lock className="mx-auto h-8 w-8 text-ink" aria-hidden />
         <h1 className="mt-4 text-3xl font-bold">Your certificate</h1>
         <p className="mt-2 text-lg text-ink-soft">{data.reason}</p>
         <p className="mt-1 text-sm text-ink-faint">{data.labs_done} of {data.labs_required} labs done</p>
@@ -42,8 +42,7 @@ export default function CertificatePage() {
       <Card className="relative mx-auto aspect-[1.414] w-full max-w-4xl overflow-hidden p-0 print:max-w-none print:rounded-none print:shadow-none">
         <div className="absolute inset-3 rounded-xl border-2 border-brand-700/80 sm:inset-5" aria-hidden />
         <div className="absolute inset-[18px] rounded-lg border border-sun-500/60 sm:inset-[26px]" aria-hidden />
-        <div aria-hidden className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sun-300/20 blur-3xl" />
-        <div className="relative flex h-full flex-col items-center justify-center px-8 text-center sm:px-16">
+                <div className="relative flex h-full flex-col items-center justify-center px-8 text-center sm:px-16">
           <Logo className="scale-90 sm:scale-110" />
           <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.3em] text-ink-faint sm:mt-6 sm:text-xs">Certificate of completion</p>
           <p className="mt-2 text-xs text-ink-soft sm:mt-5 sm:text-base">This certifies that</p>

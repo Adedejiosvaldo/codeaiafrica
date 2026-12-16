@@ -6,16 +6,16 @@ import { Badge, Card, cx } from "../../components/ui";
 import { hours, weekStatus } from "../../lib/learner";
 
 const PHASES = [
-  { name: "Foundations", note: "Python, data and your first models, in the browser" },
-  { name: "Modern AI", note: "Neural networks, LLMs, search, RAG and agents, on Kaggle or Colab" },
-  { name: "Ship it", note: "Put your capstone online and show it to the world" },
+  { name: "How LLMs work", note: "How a model reads, writes and returns data, in your browser" },
+  { name: "Agents", note: "Tools, loops, memory, search and documents, in your browser" },
+  { name: "Make it yours", note: "Your own key, your capstone, live online" },
 ] as const;
 
 export default function LearnerPath() {
   const { data, token } = useLearner();
   return (
     <div>
-      <h1 className="text-[30px] font-bold sm:text-4xl">Learning path</h1>
+      <h1 className="text-[34px] font-semibold tracking-[-0.04em] sm:text-[44px]">Learning path</h1>
       <p className="mt-1 text-ink-soft">12 weeks in 3 phases. Submit {data.labs_required} labs to earn your certificate.</p>
 
       <div className="mt-8 space-y-10">
@@ -26,8 +26,8 @@ export default function LearnerPath() {
             <section key={p.name}>
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className="font-mono text-xs font-semibold text-ink-faint">PHASE 0{i + 1}</p>
-                  <h2 className="text-2xl font-bold">{p.name}</h2>
+                  <p className="text-[13px] text-[#6b7178]">Part {i + 1} of 3</p>
+                  <h2 className="text-2xl font-medium tracking-[-0.02em]">{p.name}</h2>
                   <p className="text-sm text-ink-soft">{p.note}</p>
                 </div>
                 <div className="w-40">
@@ -43,10 +43,10 @@ export default function LearnerPath() {
                     <li key={w.week} className="relative">
                       <Link to={`/learn/${token}/week/${w.week}`}>
                         <Card className={cx("flex items-center gap-4 p-3 pr-4 transition-[box-shadow] duration-150 hover:shadow-lift sm:p-4",
-                          s === "current" && "border-sun-300 ring-4 ring-sun-300/20")}>
+                          s === "current" && "border-ink ring-4 ring-ink/5")}>
                           <StatusDot status={s} week={w.week} />
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Week {w.week} · {w.where}</p>
+                            <p className="text-[13px] text-[#6b7178]">Week {w.week} · {w.where}</p>
                             <p className={cx("font-display text-lg font-semibold leading-snug", s === "upcoming" && "text-ink-soft")}>{w.title}</p>
                             <p className="mt-0.5 hidden text-sm text-ink-soft sm:block">{w.summary}</p>
                           </div>

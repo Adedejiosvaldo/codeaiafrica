@@ -14,7 +14,7 @@ async function openApplications(request: APIRequestContext) {
 
 async function typeCode(page: Page, code: string) {
   await page.locator(".cm-content").click();
-  await page.keyboard.press("Control+A");
+  await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.press("Delete");
   await page.keyboard.insertText(code);
 }
@@ -25,7 +25,7 @@ test.describe.serial("Akada Labs", () => {
   test("someone applies through the form", async ({ page, request }) => {
     await openApplications(await adminApi(request));
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Learn AI by/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Build your own AI tool/ })).toBeVisible();
     await page.getByRole("link", { name: "Apply free" }).first().click();
     await page.getByLabel("Full name").fill("Ada Obi");
     await page.getByLabel("Email").fill("ada@example.com");
@@ -67,21 +67,17 @@ test.describe.serial("Akada Labs", () => {
     expect(token.length).toBeGreaterThan(10);
   });
 
-  test("the learner passes a step of the Python lab", async ({ page }) => {
+  test("the learner opens their dashboard and the week 1 lab", async ({ page }) => {
     await page.goto(`/learn/${token}`);
     await expect(page.getByRole("heading", { name: /Ada/ })).toBeVisible();
-    await page.goto(`/learn/${token}/lab/2`);
+    await page.goto(`/learn/${token}/lab/1`);
     await expect(page.getByText("Python ready")).toBeVisible({ timeout: 60_000 });
-    await page.getByRole("button", { name: "Check" }).click();
-    await expect(page.getByRole("status")).toContainText("Nothing was printed");
-    await typeCode(page, 'print("Hello from Enugu")');
-    await page.getByRole("button", { name: "Check" }).click();
-    await expect(page.getByRole("status")).toContainText("Step passed");
-    await expect(page.getByRole("region", { name: "Output" })).toContainText("Hello from Enugu");
+    await page.getByRole("button", { name: "Check" }).click();  // the starter is unfinished on purpose
+    await expect(page.getByRole("status")).toContainText("Fix the error in your code first");
   });
 
   test("the learner makes an AI call through the server", async ({ page }) => {
-    await page.goto(`/learn/${token}/lab/7`);
+    await page.goto(`/learn/${token}/lab/1`);
     await expect(page.getByText("Python ready")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText(/AI calls left/)).toBeVisible();
     await typeCode(page, 'reply = ask("Explain what an API is, in one sentence.")\nprint(reply)');
@@ -92,7 +88,7 @@ test.describe.serial("Akada Labs", () => {
 
   test("on a phone the lab becomes tabs", async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.goto(`/learn/${token}/lab/2`);
+    await page.goto(`/learn/${token}/lab/1`);
     await expect(page.getByRole("tab", { name: "Instructions" })).toBeVisible();
     await page.getByRole("tab", { name: "Code" }).click();
     await expect(page.getByRole("button", { name: "Run" })).toBeVisible();

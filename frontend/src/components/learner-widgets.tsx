@@ -30,6 +30,14 @@ export function SubmitForm({ week, token, onDone }: { week: LearnerWeek; token: 
     }
   }
 
+  if (week.kind === "lab") {
+    return (
+      <p className="text-[14px] leading-relaxed text-[#5d636c]">
+        {week.interactive ? "Pass every step of the lab and this week is done. There's nothing to paste here."
+          : "This week's lab is on the way. When it's ready, passing every step completes the week."}
+      </p>
+    );
+  }
   const isCode = week.kind === "code";
   return (
     <form onSubmit={submit} noValidate className="space-y-2.5">
@@ -65,9 +73,9 @@ export function StatusDot({ status, week, size = "md" }: { status: WeekStatus; w
       <Lock className={size === "sm" ? "h-3 w-3" : "h-4 w-4"} aria-label="Not open yet" /></span>;
   }
   return (
-    <span className={cx("grid shrink-0 place-items-center rounded-full font-display font-bold",
-      status === "current" ? "bg-sun-300 text-brand-900 ring-4 ring-sun-300/30"
-        : status === "next" ? "bg-card text-brand-700 ring-2 ring-brand-500" : "bg-card text-ink ring-1 ring-line-strong", dims)}>
+    <span className={cx("grid shrink-0 place-items-center rounded-full font-semibold",
+      status === "current" ? "bg-ink text-white ring-4 ring-ink/10"
+        : status === "next" ? "bg-card text-ink ring-2 ring-ink" : "bg-card text-ink ring-1 ring-line-strong", dims)}>
       {week}
     </span>
   );
@@ -110,7 +118,7 @@ export function Heatmap({ data }: { data: LearnerDashboard }) {
                 return (
                   <span key={`${w}-${day}`} title={`${iso}: ${n ? `${n} submission${n > 1 ? "s" : ""}` : "no activity"}`}
                     className={cx("h-[18px] w-[18px] rounded-[4px] sm:h-[22px] sm:w-[22px]", future ? "bg-paper ring-1 ring-inset ring-line" : tone(n),
-                      iso === todayISO && "ring-2 ring-inset ring-sun-500")}
+                      iso === todayISO && "ring-2 ring-inset ring-ink")}
                     style={{ gridColumn: w + 1, gridRow: day + 2 }} />
                 );
               }),

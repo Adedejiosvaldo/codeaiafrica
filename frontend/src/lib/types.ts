@@ -14,14 +14,14 @@ export interface PublicConfig {
 export interface Week {
   week: number;
   title: string;
-  kind: "code" | "link";
+  kind: "lab" | "link" | "code";
   where: string;
   summary: string;
   prompt?: string;
   notebook?: string;
   minutes: number;
   objectives: string[];
-  phase: "Foundations" | "Modern AI" | "Ship it";
+  phase: "How LLMs work" | "Agents" | "Make it yours";
 }
 
 export interface LearnerWeek extends Week {

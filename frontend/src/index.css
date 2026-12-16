@@ -65,3 +65,49 @@
 .stagger-1 { animation-delay: 100ms; }
 .stagger-2 { animation-delay: 200ms; }
 .stagger-3 { animation-delay: 300ms; }
+
+
+/* Akada wordmark: each token of the name gets its own underline, like a tokenizer view ("ak" | "ada") */
+.akada-t { position: relative; display: inline-block; }
+.akada-t::after {
+  content: ""; position: absolute; left: 0.04em; right: 0.06em; bottom: -0.16em; height: 0.09em; border-radius: 99px;
+  background: linear-gradient(90deg, #f6c453, #ff8a5c 55%, #3d6bff);
+}
+.akada-t1::after { background-size: 250% 100%; background-position: 0 0; }
+.akada-t2 { margin-left: 0.05em; }
+.akada-t2::after { background-size: 166% 100%; background-position: 100% 0; }
+
+/* ------------------------------------------------------------------ public site design system
+   PublicLayout sets .akada-ui. It points the shared theme colours at the new palette, so shared controls
+   (inputs, choices, cards, buttons) match the homepage without touching the learner area or admin. */
+.akada-ui {
+  --color-ink: #111315;
+  --color-ink-soft: #5d636c;
+  --color-ink-faint: #6b7178;
+  --color-paper: #f7f7f8;
+  --color-card: #ffffff;
+  --color-line: #e6e8eb;
+  --color-line-strong: #d5d8dc;
+  --color-brand-50: #f3f4f6;
+  --color-brand-100: #e6e8eb;
+  --color-brand-200: #d5d8dc;
+  --color-brand-500: #111315;
+  --color-brand-600: #111315;
+  --color-brand-700: #111315;
+  --color-brand-900: #111315;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
+  --shadow-soft: 0 0 0 1px #e6e8eb;
+  --shadow-lift: 0 1px 2px rgb(17 19 21 / 0.06), 0 12px 28px -14px rgb(17 19 21 / 0.22);
+  --font-display: var(--font-sans);
+  /* lesson widgets (components/lessons) */
+  --ink: #111315; --muted: #5d636c; --paper: #ffffff; --rule: #e6e8eb; --wash: #f3f4f6;
+  --phase-1: #2f55e0; --phase-1-wash: #eef2ff; --phase-1-tint: #dbe4ff;
+  --phase-2: #111315; --phase-2-wash: #f3f4f6;
+  --radius-control: 8px; --radius-panel: 14px;
+  --dur-fast: 120ms; --dur: 200ms; --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.akada-ui { background: #ffffff; color: #111315; }
+.akada-ui h1, .akada-ui h2, .akada-ui h3 { letter-spacing: -0.03em; }
+/* Buttons are squared-off on the public site (the shared Button is a pill) */
+.akada-ui a.rounded-full, .akada-ui button.rounded-full { border-radius: 8px; }

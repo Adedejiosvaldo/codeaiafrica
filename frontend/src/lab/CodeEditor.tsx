@@ -9,12 +9,12 @@ const theme = EditorView.theme({
   "&": { height: "100%", fontSize: "14.5px", backgroundColor: "#ffffff" },
   ".cm-scroller": { fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", lineHeight: "1.65" },
   ".cm-content": { padding: "14px 0" },
-  ".cm-gutters": { backgroundColor: "#faf8f3", color: "#9aa39d", border: "none", paddingRight: "4px" },
-  ".cm-activeLineGutter": { backgroundColor: "#eef7f1", color: "#0b5d3b" },
-  ".cm-activeLine": { backgroundColor: "#f6fbf8" },
+  ".cm-gutters": { backgroundColor: "#f7f7f8", color: "#9aa0a6", border: "none", paddingRight: "4px" },
+  ".cm-activeLineGutter": { backgroundColor: "#eef2ff", color: "#111315" },
+  ".cm-activeLine": { backgroundColor: "#f7f8ff" },
   "&.cm-focused": { outline: "none" },
-  ".cm-cursor": { borderLeftColor: "#0b5d3b", borderLeftWidth: "2px" },
-  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection": { backgroundColor: "#d6ede0 !important" },
+  ".cm-cursor": { borderLeftColor: "#111315", borderLeftWidth: "2px" },
+  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection": { backgroundColor: "#dbe4ff !important" },
 });
 
 /** A Python editor. `docKey` switches documents (one per step); Ctrl/Cmd+Enter runs, Shift+Enter checks. */

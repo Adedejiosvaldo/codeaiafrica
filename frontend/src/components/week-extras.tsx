@@ -63,10 +63,12 @@ export function ReflectionCard({ week, token, onSaved }: { week: LearnerWeek; to
 }
 
 const BRIEFS = [
-  { value: "pidgin-sentiment", label: "Pidgin sentiment checker", hint: "Label customer messages in Pidgin or English" },
+  { value: "shop-assistant", label: "Shop assistant", hint: "Answer customer messages from a product list, and take orders" },
+  { value: "spending-tracker", label: "Spending tracker", hint: "Turn bank SMS alerts into a table you can ask questions" },
+  { value: "lecture-notes", label: "Ask your lecture notes", hint: "Answer from a course's notes, citing the page" },
+  { value: "tenancy-helper", label: "Tenancy helper", hint: "Answer renters' questions from the tenancy law" },
+  { value: "job-helper", label: "Job application helper", hint: "Compare a CV with a job post and draft a cover letter" },
   { value: "market-price-agent", label: "Market price agent", hint: "Answer price questions by calling a tool" },
-  { value: "ask-the-law", label: "Ask-the-law bot", hint: "Answer questions about a document, with citations" },
-  { value: "bank-alert-parser", label: "Bank alert parser", hint: "Turn SMS alerts into a spending table" },
   { value: "own", label: "My own idea", hint: "Something you care about" },
 ];
 
@@ -94,13 +96,13 @@ export function CapstoneCard({ data, token, onSaved }: { data: LearnerDashboard;
 
   return (
     <Card className="p-5 sm:p-6">
-      <div className="flex items-center gap-2"><Rocket className="h-5 w-5 text-sun-500" aria-hidden /><h2 className="text-lg font-bold">Choose your capstone</h2></div>
+      <div className="flex items-center gap-2"><Rocket className="h-5 w-5 text-ink" aria-hidden /><h2 className="text-lg font-bold">Choose your capstone</h2></div>
       <p className="mt-1 text-ink-soft">The AI tool you'll build, deploy in week 11 and demo in week 12. You can change it until then.</p>
       <form onSubmit={save} className="mt-5 space-y-5">
         <ChoiceGroup name="brief" columns={2} value={form.brief} options={BRIEFS} invalid={!!errors.brief}
           onChange={(v) => setForm({ ...form, brief: v, title: form.title || (v === "own" ? "" : BRIEFS.find((b) => b.value === v)!.label) })} />
         <Field label="Project name" htmlFor="cap-title" error={errors.title}>
-          <TextInput id="cap-title" maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Kano rice watch" />
+          <TextInput id="cap-title" maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Mama Tunde's shop assistant" />
         </Field>
         <Field label="What will it do, and for whom?" htmlFor="cap-desc" error={errors.description}>
           <TextArea id="cap-desc" rows={3} maxLength={1500} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -110,7 +112,7 @@ export function CapstoneCard({ data, token, onSaved }: { data: LearnerDashboard;
           checked={form.public} onChange={(v) => setForm({ ...form, public: v })} />
         <div className="flex items-center gap-3">
           <Button type="submit" loading={busy} disabled={!form.brief}>{c ? "Update capstone" : "Save capstone"}</Button>
-          {c && <span className="flex items-center gap-1.5 text-sm text-ink-soft"><Lightbulb className="h-4 w-4 text-sun-500" aria-hidden /> Saved: {c.title}</span>}
+          {c && <span className="flex items-center gap-1.5 text-sm text-ink-soft"><Lightbulb className="h-4 w-4 text-ink" aria-hidden /> Saved: {c.title}</span>}
         </div>
       </form>
     </Card>

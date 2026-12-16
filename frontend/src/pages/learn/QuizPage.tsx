@@ -21,7 +21,7 @@ export default function QuizPage() {
   const back = `/learn/${token}/quiz`;
 
   const frame = (body: ReactNode) => (
-    <div className="min-h-dvh">
+    <div className="akada-ui min-h-dvh">
       <header className="border-b border-line bg-card">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
           <Link to="/"><Logo /></Link>
@@ -41,7 +41,7 @@ export default function QuizPage() {
     const score = result?.score ?? data.score ?? 0;
     return frame(
       <Card className="animate-rise p-8 text-center sm:p-10">
-        <PartyPopper className="mx-auto h-10 w-10 text-sun-500" aria-hidden />
+        <PartyPopper className="mx-auto h-10 w-10 text-ink" aria-hidden />
         <h1 className="mt-4 text-3xl font-bold">{result ? "Quiz done!" : "You've already taken this quiz"}</h1>
         <div className="mt-6 grid place-items-center">
           <ProgressRing value={score} max={100} size={150} stroke={12}>

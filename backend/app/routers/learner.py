@@ -106,6 +106,8 @@ def valid_link(value):
 def submit(body: SubmissionIn, learner: Learner = Depends(get_learner), db: Session = Depends(get_db)):
     week = course.WEEK_BY_NUMBER[body.week]
     value = body.value.strip()
+    if week["kind"] == "lab":
+        raise HTTPException(422, f"Week {body.week} is finished by passing every step of its lab.")
     if week["kind"] == "code":
         problem = check_code(learner.email, body.week, value)
         if problem:

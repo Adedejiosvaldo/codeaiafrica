@@ -64,26 +64,16 @@ def test_steps_are_complete(week):
             assert step.get(field), f"week {week} {step.get('id')}: missing {field}"
 
 
-def test_week2_specific_hints():
-    steps = {s["id"]: s for s in LABS[2]["steps"]}
-    ns = {}
-    run_step(ns, steps["variables"], 'location = "Yaba"\npm25 = 42.5')
-    with pytest.raises(AssertionError, match="Think about exactly 35"):
-        run_step(ns, steps["functions"], "def air_label(p):\n    return 'poor' if p >= 35 else 'good'")
-    with pytest.raises(AssertionError, match="not just"):
-        run_step(ns, steps["if"], 'reading = 48.3\nlabel = "poor"')
-
-
-def test_week7_failure_step_catches_errors():
-    lab = LABS[7]
+def test_first_ai_lab_failure_step_catches_errors():
+    lab = LABS[1]
     ns = fresh(lab)
     step = next(s for s in lab["steps"] if s["id"] == "failures")
     with pytest.raises(AssertionError, match="crashed"):
         run_step(ns, step, "def safe_ask(prompt):\n    return ask(prompt)")
 
 
-def test_week10_guard_is_required():
-    lab = LABS[10]
+def test_tools_lab_guard_is_required():
+    lab = LABS[4]
     ns = fresh(lab)
     for step in lab["steps"]:
         if step["id"] == "guardrails":
@@ -102,23 +92,20 @@ def accepted_token(client, admin):
 
 def test_passing_every_step_submits_the_week(client, admin, open_applications):
     token = accepted_token(client, admin)
-    lab = client.get(f"/api/learner/{token}/labs/2").json()
-    assert lab["passed"] == [] and len(lab["steps"]) == 8 and lab["completes_week"] is True
-    assert client.get(f"/api/learner/{token}/labs/3").status_code == 404
-    assert client.post(f"/api/learner/{token}/labs/2/steps/nope").status_code == 404
+    lab = client.get(f"/api/learner/{token}/labs/1").json()
+    assert lab["passed"] == [] and len(lab["steps"]) == 6 and lab["completes_week"] is True
+    assert client.get(f"/api/learner/{token}/labs/2").status_code == 404  # week 2's lab isn't written yet
+    assert client.post(f"/api/learner/{token}/labs/1/steps/nope").status_code == 404
     ids = [s["id"] for s in lab["steps"]]
     for i, step_id in enumerate(ids):
-        r = client.post(f"/api/learner/{token}/labs/2/steps/{step_id}").json()
+        r = client.post(f"/api/learner/{token}/labs/1/steps/{step_id}").json()
         assert r["completed"] == (i == len(ids) - 1)
     assert r["newly_completed"] is True
     me = client.get(f"/api/learner/{token}").json()
-    assert me["weeks"][1]["done"] and me["weeks"][1]["interactive"] and me["labs_done"] == 1
+    assert me["weeks"][0]["done"] and me["weeks"][0]["interactive"] and me["labs_done"] == 1
 
 
-def test_week6_lab_does_not_submit_the_week(client, admin, open_applications):
-    token = accepted_token(client, admin)
-    lab = client.get(f"/api/learner/{token}/labs/6").json()
-    for s in lab["steps"]:
-        r = client.post(f"/api/learner/{token}/labs/6/steps/{s['id']}").json()
-    assert r["completed"] and not r["newly_completed"]
-    assert client.get(f"/api/learner/{token}").json()["weeks"][5]["done"] is False
+def test_labs_sit_on_lab_weeks():
+    from app.course import WEEK_BY_NUMBER
+    assert sorted(LABS) == [1, 4, 6, 7]
+    assert all(WEEK_BY_NUMBER[w]["kind"] == "lab" and LABS[w]["week"] == w for w in LABS)

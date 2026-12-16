@@ -119,19 +119,16 @@ def test_learner_dashboard_and_submissions(client, admin, open_applications):
     me = client.get(f"/api/learner/{token}").json()
     assert me["first_name"] == "Ngozi" and me["labs_done"] == 0 and len(me["weeks"]) == 12
 
-    bad = client.post(f"/api/learner/{token}/submissions", json={"week": 4, "value": make_code("other@x.com", 4)})
-    assert bad.status_code == 422 and "doesn't match your email" in bad.json()["detail"]
-    wrong_week = client.post(f"/api/learner/{token}/submissions", json={"week": 4, "value": make_code("ngozi@example.com", 5)})
-    assert "week 5" in wrong_week.json()["detail"]
-
-    good = make_code("ngozi@example.com", 4).lower()  # case doesn't matter
-    assert client.post(f"/api/learner/{token}/submissions", json={"week": 4, "value": good}).status_code == 200
+    lab_week = client.post(f"/api/learner/{token}/submissions", json={"week": 4, "value": "anything"})
+    assert lab_week.status_code == 422 and "lab" in lab_week.json()["detail"]
+    assert client.post(f"/api/learner/{token}/submissions",
+                       json={"week": 10, "value": "https://github.com/ngozi/capstone"}).status_code == 200
     assert client.post(f"/api/learner/{token}/submissions", json={"week": 11, "value": "not a link"}).status_code == 422
     assert client.post(f"/api/learner/{token}/submissions",
                        json={"week": 11, "value": "https://huggingface.co/spaces/ngozi/app"}).status_code == 200
     me = client.get(f"/api/learner/{token}").json()
     assert me["labs_done"] == 2
-    assert admin.get("/api/admin/learners").json()["learners"][0]["weeks_done"] == [4, 11]
+    assert admin.get("/api/admin/learners").json()["learners"][0]["weeks_done"] == [10, 11]
 
 
 def test_codes_match_notebooks():
@@ -172,7 +169,7 @@ def test_quiz_pre_and_post(client, admin, open_applications):
 
 def test_unaccepting_learner_who_started_is_blocked(client, admin, open_applications):
     token, app_id = accept(client, admin)
-    client.post(f"/api/learner/{token}/submissions", json={"week": 2, "value": make_code("ngozi@example.com", 2)})
+    client.post(f"/api/learner/{token}/submissions", json={"week": 11, "value": "https://huggingface.co/spaces/ngozi/app"})
     assert admin.patch(f"/api/admin/applications/{app_id}", json={"status": "rejected"}).status_code == 409
 
 
@@ -205,9 +202,9 @@ def test_schedule_weeks_and_sessions():
 
 def test_dashboard_has_objectives_and_activity(client, admin, open_applications):
     token, _ = accept(client, admin)
-    client.post(f"/api/learner/{token}/submissions", json={"week": 2, "value": make_code("ngozi@example.com", 2)})
+    client.post(f"/api/learner/{token}/submissions", json={"week": 11, "value": "https://huggingface.co/spaces/ngozi/app"})
     me = client.get(f"/api/learner/{token}").json()
-    assert len(me["weeks"][1]["objectives"]) == 4 and me["weeks"][0]["phase"] == "Foundations"
+    assert len(me["weeks"][1]["objectives"]) == 4 and me["weeks"][0]["phase"] == "How LLMs work"
     assert len(me["activity"]) == 1 and "current_week" in me
 
 

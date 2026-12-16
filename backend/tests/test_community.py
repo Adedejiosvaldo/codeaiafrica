@@ -1,4 +1,3 @@
-from app.codes import make_code
 from conftest import application
 
 
@@ -51,8 +50,8 @@ def test_certificate_flow(client, admin, open_applications):
     s = admin.get("/api/admin/settings").json()
     admin.put("/api/admin/settings", json={**s, "labs_required": 2})
     assert "more lab" in client.get(f"/api/learner/{token}/certificate").json()["reason"]
-    for w in (2, 3):
-        client.post(f"/api/learner/{token}/submissions", json={"week": w, "value": make_code("ngozi@example.com", w)})
+    for w in (10, 11):
+        client.post(f"/api/learner/{token}/submissions", json={"week": w, "value": f"https://huggingface.co/spaces/ngozi/week{w}"})
     cert = client.get(f"/api/learner/{token}/certificate").json()
     assert cert["available"] is False and "demo day" in cert["reason"]
     s = admin.get("/api/admin/settings").json()

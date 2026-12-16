@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Lock, PartyPopper } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import HeroRibbons from "../../components/HeroRibbons";
 import { ApiError, api } from "../../lib/api";
 import { CODED, DEVICES, HOURS, LIVE, OCCUPATIONS, label } from "../../lib/labels";
 import { usePublicConfig } from "../../components/PublicLayout";
@@ -103,53 +105,72 @@ export default function Apply() {
 
   if (!config.applications_open && !done) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-24 text-center">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-sun-100 text-[#8a5d00]"><Lock className="h-6 w-6" aria-hidden /></span>
-        <h1 className="mt-5 text-3xl font-bold">Applications aren't open yet</h1>
-        <p className="mt-3 text-lg text-ink-soft">Join the waitlist and we'll tell you the day they open.</p>
-        <LinkButton to="/#waitlist" size="lg" className="mt-6">Join the waitlist</LinkButton>
-      </div>
+      <section className="relative overflow-hidden bg-white">
+        <div aria-hidden className="pointer-events-none absolute -right-[20%] -top-[10%] h-[110%] w-[90%] opacity-80 [mask-image:radial-gradient(closest-side,black_35%,transparent)] lg:-right-[12%] lg:w-[60%]">
+          <HeroRibbons className="h-full w-full" />
+        </div>
+        <div className="relative mx-auto max-w-6xl px-4 pb-28 pt-16 sm:px-6 sm:pt-24">
+          <h1 className="max-w-[12em] text-[44px] font-semibold leading-[1.02] tracking-[-0.045em] text-ink sm:text-[72px]">
+            Applications aren't open yet.
+          </h1>
+          <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-[#5d636c] sm:text-[21px]">
+            Join the waitlist and we'll tell you the day they open. The form takes 5 minutes, and anything you start
+            here is saved on this device.
+          </p>
+          <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
+            <LinkButton to="/waitlist" size="lg" className="!rounded-lg !bg-ink !text-white hover:!bg-[#2a2f2c]">Join the waitlist</LinkButton>
+            <Link to="/try" className="group inline-flex items-center gap-1.5 text-[17px] font-medium text-ink">
+              Try a 10-minute lesson <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </section>
     );
   }
 
   if (done) {
     return (
-      <div className="animate-rise mx-auto max-w-lg px-4 py-24 text-center">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-brand-600"><PartyPopper className="h-8 w-8" aria-hidden /></span>
-        <h1 className="mt-5 text-3xl font-bold">Application sent. Well done, {form.name.split(" ")[0]}!</h1>
-        <p className="mt-3 text-lg text-ink-soft">
-          We'll reply to <b className="text-ink">{form.email}</b> and on WhatsApp
+      <section className="mx-auto max-w-6xl px-4 pb-28 pt-16 sm:px-6 sm:pt-24">
+        <p className="flex items-center gap-2 text-[15px] font-medium text-[#16794a]"><CheckCircle2 className="h-5 w-5" aria-hidden /> Received</p>
+        <h1 className="mt-4 max-w-[14em] text-[40px] font-semibold leading-[1.04] tracking-[-0.045em] text-ink sm:text-[64px]">
+          Application sent. Well done, {form.name.split(" ")[0]}.
+        </h1>
+        <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-[#5d636c]">
+          We'll reply to <b className="font-medium text-ink">{form.email}</b> and on WhatsApp
           {config.applications_close ? ` after applications close on ${config.applications_close}` : " soon"}.
         </p>
-        <Card className="mt-8 p-5 text-left">
-          <p className="font-semibold">While you wait</p>
-          <p className="mt-1 text-ink-soft">Train your first AI in 10 minutes. It's the same idea as week 1 of the course.</p>
-          <LinkButton to="/try" variant="secondary" className="mt-4">Try it now <ArrowRight className="h-4 w-4" aria-hidden /></LinkButton>
-        </Card>
-      </div>
+        <div className="mt-10 max-w-xl rounded-[14px] border border-[#e6e8eb] bg-[#f7f7f8] p-6 sm:p-7">
+          <p className="text-[22px] font-normal leading-snug tracking-[-0.02em]">
+            While you wait, <span className="text-[#6b7178]">see how an AI agent thinks in three short lessons.</span>
+          </p>
+          <Link to="/try" className="group mt-5 inline-flex items-center gap-1.5 text-[17px] font-medium text-ink">
+            Try a 10-minute lesson <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
+          </Link>
+        </div>
+      </section>
     );
   }
 
-  const progress = ((step + 1) / STEPS.length) * 100;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 pb-24 pt-10 sm:px-6">
-      <p className="text-sm font-bold uppercase tracking-[0.14em] text-brand-600">{config.cohort_name} application</p>
-      <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Apply to Akada Labs</h1>
-      <p className="mt-2 text-ink-soft">5 minutes. We choose people for commitment, not certificates.</p>
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-16">
+      <p className="text-[15px] text-[#5d636c]">{config.cohort_name} application · about 5 minutes</p>
+      <h1 className="mt-3 text-[40px] font-semibold leading-[1.04] tracking-[-0.045em] text-ink sm:text-[60px]">Apply to Akada Labs.</h1>
+      <p className="mt-4 max-w-[34em] text-[19px] leading-relaxed text-[#5d636c]">We choose people for commitment, not certificates.</p>
 
-      <div className="mt-8">
-        <div className="flex justify-between text-sm font-semibold">
-          <span>Step {step + 1} of {STEPS.length}: {STEPS[step].title}</span>
-          <span className="text-ink-faint">{Math.round(progress)}%</span>
-        </div>
-        <div className="mt-2 h-2 rounded-full bg-line">
-          <div className="h-2 rounded-full bg-brand-500 motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out" style={{ width: `${progress}%` }} />
+      <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-8">
+      <div className="lg:col-span-8">
+      <div>
+        <p className="text-[15px] font-medium">Step {step + 1} of {STEPS.length}: <span className="font-normal text-[#5d636c]">{STEPS[step].title}</span></p>
+        <div className="mt-3 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${STEPS.length}, 1fr)` }} aria-hidden>
+          {STEPS.map((_, i) => (
+            <span key={i} className={cx("h-1.5 rounded-full motion-safe:transition-colors motion-safe:duration-300", i <= step ? "bg-ink" : "bg-[#e6e8eb]")} />
+          ))}
         </div>
       </div>
 
       <form onSubmit={submit} noValidate>
-        <Card className="mt-6 space-y-7 p-5 sm:p-8">
+        <Card className="mt-6 space-y-7 p-6 sm:p-8">
           {step === 0 && (
             <>
               <Field label="Full name" htmlFor="f-name" error={errors.name}>
@@ -226,7 +247,7 @@ export default function Apply() {
                     className="mt-1 h-4 w-4 shrink-0 accent-brand-600" aria-invalid={!!errors.consent || undefined} />
                   <span className="text-[15px] text-ink-soft">
                     I agree that Akada Labs can use my answers to review my application and contact me, as explained in the{" "}
-                    <a href="/privacy" target="_blank" rel="noopener" className="font-semibold text-brand-700 underline">privacy notice</a>.
+                    <a href="/privacy" target="_blank" rel="noopener" className="font-medium text-ink underline underline-offset-2">privacy notice</a>.
                   </span>
                 </label>
                 {errors.consent && <p className="mt-1.5 text-sm font-medium text-clay-700" role="alert">{errors.consent}</p>}
@@ -249,7 +270,7 @@ export default function Apply() {
                 <div key={section.title}>
                   <div className="flex items-center justify-between">
                     <h2 className="text-lg font-bold">{section.title}</h2>
-                    <button type="button" className="text-sm font-semibold text-brand-700 hover:underline" onClick={() => setStep(section.step)}>Edit</button>
+                    <button type="button" className="text-sm font-medium text-ink underline-offset-2 hover:underline" onClick={() => setStep(section.step)}>Edit</button>
                   </div>
                   <dl className="mt-2 divide-y divide-line rounded-xl border border-line">
                     {section.rows.map(([k, v]) => (
@@ -289,8 +310,25 @@ export default function Apply() {
             </Button>
           )}
         </div>
-        <p className="mt-4 text-center text-xs text-ink-faint">Your answers are saved on this device until you send them.</p>
+        <p className="mt-4 text-[13px] text-[#6b7178]">Your answers are saved on this device until you send them.</p>
       </form>
+      </div>
+
+      <aside className="self-start rounded-[14px] border border-[#e6e8eb] bg-[#f7f7f8] p-6 sm:p-7 lg:sticky lg:top-24 lg:col-span-4" aria-label="How we choose">
+        <p className="text-[22px] font-normal leading-snug tracking-[-0.02em]">How we choose. <span className="text-[#6b7178]">The whole scoring sheet, out of 10.</span></p>
+        <dl className="mt-6 divide-y divide-[#e6e8eb] border-y border-[#e6e8eb] text-[15px]">
+          {[["Saturday sessions", "Yes 3, most weeks 2", 3], ["Hours for labs each week", "2 or more", 2], ["Your device", "Any laptop 2, cyber café 1", 2], ["The problem you'd solve", "Specific and in your own words", 3]].map(([k, how, n]) => (
+            <div key={k as string} className="flex items-start justify-between gap-4 py-3.5">
+              <dt><span className="font-medium text-ink">{k}</span><span className="block text-[13px] text-[#6b7178]">{how}</span></dt>
+              <dd className="text-[22px] font-normal leading-none tracking-[-0.03em] tabular-nums">{n}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-5 text-[14px] leading-relaxed text-[#5d636c]">
+          Coding experience isn't scored. You need to be 18 or older and commit to 9 of the 12 labs.
+        </p>
+      </aside>
+      </div>
     </div>
   );
 }

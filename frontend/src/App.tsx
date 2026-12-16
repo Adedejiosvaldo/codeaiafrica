@@ -5,6 +5,7 @@ import AdminLayout from "./components/AdminLayout";
 import Home from "./pages/public/Home";
 import Try from "./pages/public/Try";
 import Apply from "./pages/public/Apply";
+import WaitlistPage from "./pages/public/Waitlist";
 import NotFound from "./pages/public/NotFound";
 import Privacy from "./pages/public/Privacy";
 import FindLink from "./pages/public/FindLink";
@@ -41,6 +42,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="try" element={<Try />} />
         <Route path="apply" element={<Apply />} />
+        <Route path="waitlist" element={<WaitlistPage />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="find-my-link" element={<FindLink />} />
         <Route path="verify" element={<Verify />} />
