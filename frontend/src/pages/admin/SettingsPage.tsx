@@ -96,7 +96,7 @@ function CourseSettings() {
               <Field label="Account number" htmlFor="account_number"><TextInput id="account_number" inputMode="numeric" value={form.account_number} onChange={(e) => set("account_number", e.target.value)} /></Field>
               <Field label="Account name" htmlFor="account_name"><TextInput id="account_name" value={form.account_name} onChange={(e) => set("account_name", e.target.value)} /></Field>
             </div>
-            <Field label="Where the money goes" htmlFor="fee_use" hint="One sentence. Applicants and learners see it, so only promise what you'll do.">
+            <Field label="Why there's a fee" htmlFor="fee_use" hint="One sentence. Applicants see it on the homepage, the payment page and in their acceptance email.">
               <TextInput id="fee_use" maxLength={200} value={form.fee_use} onChange={(e) => set("fee_use", e.target.value)} />
             </Field>
           </section>

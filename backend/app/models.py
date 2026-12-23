@@ -55,7 +55,7 @@ class Settings(Base):
     fee_student: Mapped[int] = mapped_column(Integer, default=1000)  # naira; everyone who isn't working
     fee_working: Mapped[int] = mapped_column(Integer, default=2500)
     fee_days: Mapped[int] = mapped_column(Integer, default=5)
-    fee_use: Mapped[str] = mapped_column(String(200), default="The money helps pay for the AI you use in the labs, and for running the course.")
+    fee_use: Mapped[str] = mapped_column(String(200), default="It's a small fee to show you're serious about finishing, not the price of the course.")
     bank_name: Mapped[str] = mapped_column(String(80), default="")
     account_number: Mapped[str] = mapped_column(String(20), default="")
     account_name: Mapped[str] = mapped_column(String(120), default="")

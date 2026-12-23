@@ -59,7 +59,8 @@ def add_missing_columns(engine):
                 kind = col.type.compile(engine.dialect)
                 default = col.default.arg if col.default is not None and not callable(col.default.arg) else None
                 if default is not None:
-                    literal = f"'{default}'" if isinstance(default, str) else str(int(default)) if isinstance(default, bool) else str(default)
+                    quoted = "'" + str(default).replace("'", "''") + "'"
+                    literal = quoted if isinstance(default, str) else str(int(default)) if isinstance(default, bool) else str(default)
                     conn.execute(text(f"ALTER TABLE {table.name} ADD COLUMN {col.name} {kind} DEFAULT {literal}"))
                 elif col.nullable:
                     conn.execute(text(f"ALTER TABLE {table.name} ADD COLUMN {col.name} {kind}"))
