@@ -4,7 +4,7 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import mailer
+from .. import fees, mailer
 from ..models import AdminUser, Announcement, Application, Learner, Settings, WaitlistEntry
 from ..ratelimit import limit
 from ..security import audit, get_db, require_admin, require_full_admin
@@ -24,9 +24,19 @@ def pending_decisions(db):
     return apps
 
 
-def decision_message(cfg, app, cohort):
+def link_message(cfg, learner, s):
+    """Their dashboard link, or how to confirm their place if they haven't yet."""
+    if fees.owes(s, learner):
+        return mailer.place_offered(cfg, learner, s)
+    return mailer.accepted(cfg, learner.name, learner.token, s.cohort_name)
+
+
+def decision_message(cfg, app, s):
+    cohort = s.cohort_name
     if app.status == "accepted" and app.learner:
-        return mailer.accepted(cfg, app.name, app.learner.token, cohort)
+        return link_message(cfg, app.learner, s)
+    if app.place_lapsed:
+        return mailer.place_lapsed(app.name, cohort)
     if app.status == "waitlisted":
         return mailer.waitlisted(app.name, cohort)
     return mailer.not_accepted(app.name, cohort)
@@ -46,9 +56,12 @@ def status(request: Request, admin: AdminUser = Depends(require_admin), db: Sess
 def send_decisions(request: Request, tasks: BackgroundTasks, admin: AdminUser = Depends(require_full_admin),
                    db: Session = Depends(get_db)):
     need_email(request)
-    cfg, cohort = request.app.state.config, db.scalar(select(Settings)).cohort_name
+    cfg, s = request.app.state.config, db.scalar(select(Settings))
     apps = pending_decisions(db)
-    messages = [(a.email, *decision_message(cfg, a, cohort)) for a in apps]
+    for a in apps:  # the days to pay count from when they're told
+        if a.status == "accepted" and a.learner and a.learner.fee_status == "due":
+            a.learner.fee_due_on = fees.deadline(s)
+    messages = [(a.email, *decision_message(cfg, a, s)) for a in apps]
     for a in apps:
         a.notified_status = a.status
     audit(db, admin, "queued decision emails", f"{len(messages)} applicants")
@@ -65,14 +78,16 @@ class LinksIn(BaseModel):
 def send_links(body: LinksIn, request: Request, tasks: BackgroundTasks, admin: AdminUser = Depends(require_full_admin),
                db: Session = Depends(get_db)):
     need_email(request)
-    cfg, cohort = request.app.state.config, db.scalar(select(Settings)).cohort_name
+    cfg, s = request.app.state.config, db.scalar(select(Settings))
     q = select(Learner)
     if body.learner_id:
         q = q.where(Learner.id == body.learner_id)
+    else:
+        q = q.where(fees.confirmed(s))
     learners = db.scalars(q).all()
     if not learners:
         raise HTTPException(404, "No learners to email.")
-    messages = [(l.email, *mailer.accepted(cfg, l.name, l.token, cohort)) for l in learners]
+    messages = [(l.email, *link_message(cfg, l, s)) for l in learners]
     audit(db, admin, "queued learner link emails", f"{len(messages)} learners")
     db.commit()
     tasks.add_task(mailer.send_many, request.app, messages, admin.email)
@@ -92,7 +107,7 @@ def notify_waitlist(body: WaitlistIn, request: Request, tasks: BackgroundTasks,
         raise HTTPException(400, "Open applications in Settings first, so the link in the email works.")
     cfg = request.app.state.config
     emails = db.scalars(select(WaitlistEntry.email)).all()
-    subject, text = mailer.applications_open(cfg, s.cohort_name, s.applications_close, body.extra.strip())
+    subject, text = mailer.applications_open(cfg, s.cohort_name, s.applications_close, body.extra.strip(), fees.public(s))
     messages = [(e, subject, text) for e in emails]
     audit(db, admin, "queued waitlist emails", f"{len(messages)} people")
     db.commit()
@@ -128,7 +143,7 @@ def post_announcement(body: AnnouncementIn, request: Request, tasks: BackgroundT
     db.commit()
     message = "Posted to every learner's dashboard."
     if body.email:
-        emails = db.scalars(select(Learner.email)).all()
+        emails = db.scalars(select(Learner.email).where(fees.confirmed(fees.settings(db)))).all()
         subject, text = mailer.announcement(a.title, a.body)
         tasks.add_task(mailer.send_many, request.app, [(e, subject, text) for e in emails], admin.email)
         message += f" Emailing {len(emails)} learners."
@@ -161,16 +176,16 @@ def find_my_link(body: FindIn, request: Request, tasks: BackgroundTasks, db: Ses
     if not request.app.state.mailer.enabled:
         raise HTTPException(503, "We can't send emails right now. Message a teaching assistant on WhatsApp for your link.")
     email = body.email.lower()
-    cfg, cohort = request.app.state.config, db.scalar(select(Settings)).cohort_name
+    cfg, s = request.app.state.config, db.scalar(select(Settings))
     learner = db.scalar(select(Learner).where(func.lower(Learner.email) == email))
     app = db.scalar(select(Application).options(selectinload(Application.learner))
                     .where(func.lower(Application.email) == email))
     if learner:
-        msg = mailer.accepted(cfg, learner.name, learner.token, cohort)
+        msg = link_message(cfg, learner, s)
     elif app and app.status == "pending":
         msg = mailer.still_reviewing(app.name)
     elif app:
-        msg = decision_message(cfg, app, cohort)
+        msg = decision_message(cfg, app, s)
     else:
         msg = None
     if msg:

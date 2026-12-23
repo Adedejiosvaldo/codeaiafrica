@@ -11,7 +11,7 @@ export default function Privacy() {
       <p className="text-sm font-semibold text-brand-600">Privacy notice</p>
       <h1 className="mt-2 text-4xl font-bold">How we use your information</h1>
       <p className="mt-4 text-lg text-ink-soft">
-        Akada Labs runs a free AI course. To run it, we need some information about you. This notice explains what we
+        Akada Labs runs an AI course. To run it, we need some information about you. This notice explains what we
         collect, why, and your rights under the Nigeria Data Protection Act 2023 (NDPA).
       </p>
 
@@ -21,11 +21,12 @@ export default function Privacy() {
             <li><b className="text-ink">Waitlist:</b> your email address, and your name if you give it.</li>
             <li><b className="text-ink">Application:</b> name, email, WhatsApp number, city and country, confirmation you are 18 or older, what describes you, your device, your availability, coding experience, and the problem you'd like to solve with AI.</li>
             <li><b className="text-ink">If you join the course:</b> the code and answers you write in the labs, including unfinished work (saved so you can carry on from another device), how many times you check each step, links you submit, quiz answers, attendance, the group you're in, and how many AI calls you make.</li>
+            <li><b className="text-ink">If there's a commitment fee:</b> the amount, whether you've paid, and the name on the account you paid from. If you ask for a waiver, the reason you give. Only admins can see these, and we delete your reason once we've decided.</li>
             <li><b className="text-ink">If you ask for help:</b> your question, your code on that step, and the reply. The team can read these.</li>
             <li><b className="text-ink">Team notes:</b> short notes about your progress or what would help you, for example "free in the evenings". You can ask to see them.</li>
             <li><b className="text-ink">After the course:</b> your recording or call explaining your agent, and your answers to one short survey about 3 months later. The survey is optional.</li>
           </ul>
-          <p>We don't collect payment details, ID documents, or your location.</p>
+          <p>We don't collect card details, bank passwords, ID documents, or your location.</p>
         </Section>
 
         <Section title="Why we use it">

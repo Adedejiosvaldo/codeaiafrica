@@ -31,6 +31,8 @@ The original plan is in [`docs/build-specs.md`](docs/build-specs.md). See the
 - **Home** is a to-do list that follows the cohort: applications first, then who needs a message, then finishing.
 - **Admissions** (applications, selection, waitlist), **Learners** (progress, questions, reflections, attendance, recordings,
   groups, results, and a page for each person), **Messages**, and **Settings** (course, team, AI usage, activity log).
+- **Commitment fee** (optional, set in Settings): accepted people pay by bank transfer, or write in to ask for a waiver. An admin
+  confirms each one in **Admissions, Payments**, and only then do their labs open. The statuses are explained in `backend/app/fees.py`.
 - **Admins** do everything. **TAs** see Home and Learners, and can score applications.
 - Sent automatically, if email is set up: a midweek reminder, the Friday summary, and a survey 3 months after the course.
 
@@ -110,6 +112,7 @@ The Docker image runs `migrate` on every start. A test fails if the models and m
 1. **Deploy** with [`deploy/DEPLOY.md`](deploy/DEPLOY.md) or [`deploy/VERCEL.md`](deploy/VERCEL.md). An existing database needs
    `python -m app.cli migrate` (Docker runs it for you).
 2. **Fill in Settings:** dates, live session link, community chat link, privacy contact email.
+   For the commitment fee, add the bank details, then turn it on before you accept anyone: people already accepted aren't charged.
 3. **Check the AI provider's limits, not just ours.** A class pressing Run together can send 30 calls in a few seconds, and free
    plans often allow about that many a minute. Use a paid plan or set up `AI_BACKUP_*`, then do week 1 yourself with the real key.
 4. **Turn on daily emails:** a server cron job, or the two secrets in `.github/workflows/daily.yml`.

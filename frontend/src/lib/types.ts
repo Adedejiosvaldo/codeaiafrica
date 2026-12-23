@@ -9,6 +9,8 @@ export interface PublicConfig {
   demo_day: string;
   start_date: string;
   contact_email: string;
+  /** The commitment fee, or null when joining is free */
+  fee: { student: number; working: number; days: number; use: string } | null;
 }
 
 export interface Week {
@@ -184,6 +186,25 @@ export interface SettingsData {
   block_paste: boolean;
   nudges_on: boolean;
   community_link: string;
+  fee_on: boolean;
+  fee_student: number;
+  fee_working: number;
+  fee_days: number;
+  fee_use: string;
+  bank_name: string;
+  account_number: string;
+  account_name: string;
+}
+
+export type FeeStatus = "none" | "due" | "declined" | "sent" | "asked" | "paid" | "waived";
+export interface Place {
+  first_name: string; cohort_name: string; start_date: string; confirmed: boolean; status: FeeStatus; amount: number;
+  due_on: string; overdue: boolean; use: string; contact_email: string;
+  bank: { name: string; number: string; holder: string };
+}
+export interface Payment {
+  id: number; application_id: number; name: string; email: string; token: string; whatsapp: string; occupation: string;
+  amount: number; status: FeeStatus; due_on: string; payer: string; reason: string; updated_at: string | null; overdue: boolean; told: boolean;
 }
 
 export type AdminMe = { email: string; name: string; role: "admin" | "ta" };

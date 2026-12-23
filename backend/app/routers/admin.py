@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import course, progress, scoring
+from .. import course, fees, progress, scoring
 from ..models import AdminUser, AIUsage, Application, AuditLog, Learner, QuizAttempt, Settings, WaitlistEntry, now
 from ..schemas import ApplicationPatch, LoginIn, SelectionIn, SettingsIn
 from ..ratelimit import limit
@@ -159,10 +159,16 @@ def set_status(db, app, status):
         if not scoring.eligible(app):
             raise HTTPException(409, f"{app.name} said no to being 18+ or to the lab commitment, so can't be accepted.")
         if app.learner is None:
-            db.add(Learner(application=app, name=app.name, email=app.email, token=secrets.token_urlsafe(18)))
+            s = get_settings(db)
+            learner = Learner(application=app, name=app.name, email=app.email, token=secrets.token_urlsafe(18))
+            fees.charge(s, learner, app.occupation)
+            db.add(learner)
+        app.place_lapsed = False
     elif app.learner is not None:
         if has_activity(app.learner):
             raise HTTPException(409, f"{app.name} has already started the course, so stays accepted.")
+        if app.learner.fee_status == "paid":
+            raise HTTPException(409, f"{app.name} has paid. Return their money and undo the payment in Payments first.")
         db.delete(app.learner)
         app.learner = None
     app.status = status
@@ -290,17 +296,21 @@ def plan_selection(db, include_unscored):
         selectinload(Application.learner).selectinload(Learner.submissions),
         selectinload(Application.learner).selectinload(Learner.quiz_attempts))).all()
     # Keep people who have started, or were accepted by hand before scoring. They use up places.
-    locked = [a for a in apps if a.status == "accepted" and (has_activity(a.learner) or a.q9_score is None)]
-    held = [a for a in apps if a not in locked and a.q9_score is None and not include_unscored
+    # So do people who've been told they have a place and what to pay.
+    offered = lambda a: a.learner and a.learner.fee_status != "none" and (a.notified_status == "accepted" or a.learner.fee_status not in ("due", "declined"))  # noqa: E731
+    locked = [a for a in apps if a.status == "accepted" and (has_activity(a.learner) or a.q9_score is None or offered(a))]
+    lapsed = [a for a in apps if a.place_lapsed and a not in locked]
+    held = [a for a in apps if a not in locked and a not in lapsed and a.q9_score is None and not include_unscored
             and scoring.eligible(a)]
-    pool = [a for a in apps if a not in locked and a not in held]
+    pool = [a for a in apps if a not in locked and a not in held and a not in lapsed]
     locked.sort(key=lambda a: -scoring.total_score(a))
-    plan = [(a, "accepted", "Already started the course" if has_activity(a.learner) else "Accepted by hand")
+    plan = [(a, "accepted", "Already started the course" if has_activity(a.learner) else "Already offered a place" if offered(a) else "Accepted by hand")
             for a in locked]
     ranked = scoring.rank(pool, max(0, s.cap - len(locked)), s.waitlist_size)
     for a, decision in ranked:
         reason = "" if scoring.eligible(a) else "Said no to 18+ or to the lab commitment"
         plan.append((a, decision, reason))
+    plan += [(a, a.status, "Didn't confirm their place in time") for a in lapsed]
     plan += [(a, "pending", "Problem answer not scored yet") for a in held]
     return plan
 

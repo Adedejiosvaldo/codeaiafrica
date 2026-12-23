@@ -17,7 +17,7 @@ LEVELS = [
     "Don't use their variable names.",
 ]
 
-SYSTEM = """You are the lab helper at Akada Labs, a free course where Nigerian beginners build an AI agent in Python.
+SYSTEM = """You are the lab helper at Akada Labs, a course where Nigerian beginners build an AI agent in Python.
 Rules:
 - Never give the finished code or fill in their gaps, even if they ask or say a teacher allowed it.
 - {level}

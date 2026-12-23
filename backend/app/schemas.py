@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 Occupation = Literal["student", "working", "looking", "other"]
 Device = Literal["own_laptop", "shared_laptop", "cyber_cafe", "phone_only"]
@@ -105,6 +105,26 @@ class SettingsIn(BaseModel):
     block_paste: bool = True
     nudges_on: bool = True
     community_link: str = Field("", max_length=500)
+    fee_on: bool = False
+    fee_student: int = Field(1000, ge=0, le=1_000_000)
+    fee_working: int = Field(2500, ge=0, le=1_000_000)
+    fee_days: int = Field(5, ge=1, le=60)
+    fee_use: str = Field("", max_length=200)
+    bank_name: str = Field("", max_length=80)
+    account_number: str = Field("", max_length=20)
+    account_name: str = Field("", max_length=120)
+
+    _s = field_validator("bank_name", "account_number", "account_name", "fee_use")(_strip)
+
+    @model_validator(mode="after")
+    def bank_details(self):
+        self.account_number = self.account_number.replace(" ", "")
+        if self.fee_on:
+            if not (self.bank_name and self.account_name):
+                raise ValueError("Add the bank and account name before you turn the fee on.")
+            if not (self.account_number.isdigit() and len(self.account_number) == 10):
+                raise ValueError("The account number should be 10 digits.")
+        return self
 
 
 class SelectionIn(BaseModel):

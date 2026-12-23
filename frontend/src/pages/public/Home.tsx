@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, ChevronDown, Laptop } from "lucide-react";
 import { useApi } from "../../lib/useApi";
+import { feeText } from "../../lib/fee";
+import type { PublicConfig } from "../../lib/types";
 import { usePublicConfig } from "../../components/PublicLayout";
 import { Collapse, LinkButton, cx } from "../../components/ui";
 import { CapstoneCards, HowCards, NeedsStrip } from "../../components/home-cards";
@@ -26,12 +28,12 @@ export default function Home() {
             Build your own AI tool in 12&nbsp;Saturdays.
           </h1>
           <p className="mt-7 max-w-[34em] text-[19px] leading-relaxed text-[#5d636c] sm:text-[22px]">
-            A free, live course for Nigerians that starts at your first line of Python. By week 11, what you built is
+            A live course for Nigerians that starts at your first line of Python. By week 11, what you built is
             live on the internet for anyone to use.
           </p>
           <div className="mt-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
             <LinkButton to={open ? "/apply" : "/waitlist"} size="lg" className="!rounded-lg !bg-ink !text-white hover:!bg-[#2a2f2c]">
-              {open ? "Apply free" : "Join the waitlist"}
+              {open ? (config?.fee ? "Apply" : "Apply free") : "Join the waitlist"}
             </LinkButton>
             <Link to="/try" className="group inline-flex items-center gap-1.5 text-[17px] font-medium text-ink">
               Try a 10-minute lesson <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
@@ -39,6 +41,7 @@ export default function Home() {
           </div>
           <p className="mt-12 text-[15px] text-[#5d636c]">
             18 and over. No coding experience needed. {places} places{starts ? `, starting ${starts}` : ""}.
+            {config?.fee && <><br />Applying is free. If you get a place, a one-time commitment fee of {feeText(config.fee)} confirms it.</>}
           </p>
         </div>
       </section>
@@ -113,7 +116,7 @@ export default function Home() {
             <p className="mt-4 text-[#5d636c]">Anything else? Ask us on WhatsApp once you've applied.</p>
           </div>
           <div className="divide-y divide-[#e6e8eb] border-y border-[#e6e8eb]">
-            {FAQ.map(([q, a]) => <FaqItem key={q} q={q} a={a} />)}
+            {[costFaq(config?.fee), ...FAQ].map(([q, a]) => <FaqItem key={q} q={q} a={a} />)}
           </div>
         </div>
       </section>
@@ -129,7 +132,7 @@ export default function Home() {
           </h2>
           <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-[#5d636c]">
             {open
-              ? `${places} places, free. The application takes 5 minutes${config?.applications_close ? ` and closes ${config.applications_close}` : ""}.`
+              ? `${places} places${config?.fee ? ", and applying is free" : ", free"}. The application takes 5 minutes${config?.applications_close ? ` and closes ${config.applications_close}` : ""}.`
               : "Leave your email and we'll tell you the day applications open."}
           </p>
           <div className="mt-9 max-w-lg">
@@ -231,8 +234,11 @@ function LearningPath() {
   );
 }
 
+const costFaq = (fee?: PublicConfig["fee"]): [string, string] => fee
+  ? ["What does it cost?", `Applying is free. If we offer you a place, you confirm it with a one-time commitment fee of ${feeText(fee)}, within ${fee.days} days. ${fee.use} If you can't afford it, you can write to us with your reason and ask for a waiver. There's nothing else to pay us. You'll need your own data, and AI use in the labs is included until week 9, when we help you get your own free key.`]
+  : ["Is it really free?", "Yes. No fees and no hidden costs. Labs run on our AI account until week 9, then we walk you through getting your own free key so your agent keeps working after the course."];
+
 const FAQ: [string, string][] = [
-  ["Is it really free?", "Yes. No fees and no hidden costs. Labs run on our AI account until week 9, then we walk you through getting your own free key so your agent keeps working after the course."],
   ["I've never written code. Can I still join?", "Yes. Week 1 starts with your first line of Python, and you learn the Python each week's agent needs. We don't score coding experience when we choose people."],
   ["Can I do it on my phone?", "Yes. Every lab works on a phone, with extra keys for the symbols phones make hard to type. A laptop is more comfortable, especially from week 5, so borrow one or use a cyber café for the longer labs if you can."],
   ["How much data will it use?", "The first time you open the browser lab it downloads Python, the biggest download of the course, about 6 MB, so use Wi-Fi if you can. After that labs are light. Live sessions are about 60 minutes of video a week."],

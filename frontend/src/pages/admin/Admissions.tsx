@@ -1,23 +1,26 @@
 import { ArrowRight, ClipboardCheck, GraduationCap, Hourglass, UserPlus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Bars, ShareList, StatCard } from "../../components/charts";
-import { PageHeader } from "../../components/AdminLayout";
+import { PageHeader, useAdmin } from "../../components/AdminLayout";
 import { Tabs } from "../../components/Tabs";
 import { Badge, Card, ErrorState, PageLoader } from "../../components/ui";
 import { DEVICES, OCCUPATIONS, STATUS, label } from "../../lib/labels";
 import type { Stats, Status } from "../../lib/types";
 import { useApi } from "../../lib/useApi";
 import Applications from "./Applications";
+import Payments from "./Payments";
 import Selection from "./Selection";
 import Waitlist from "./Waitlist";
 
 export default function Admissions() {
+  const isAdmin = useAdmin().role === "admin";
   return (
     <>
       <PageHeader title="Admissions" />
       <Tabs label="Admissions" tabs={[
         { key: "applications", label: "Applications", content: () => <Applications /> },
         { key: "selection", label: "Selection", content: () => <Selection /> },
+        ...(isAdmin ? [{ key: "payments", label: "Payments", content: () => <Payments /> }] : []),
         { key: "waitlist", label: "Waitlist", content: () => <Waitlist /> },
         { key: "numbers", label: "Numbers", content: () => <Numbers /> },
       ]} />

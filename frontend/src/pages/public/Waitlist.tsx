@@ -17,7 +17,7 @@ export default function Waitlist() {
           Be first in line for the next cohort.
         </h1>
         <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-[#5d636c] sm:text-[21px]">
-          Leave your email and we'll tell you the day applications open. {places} places, free, live every Saturday.
+          Leave your email and we'll tell you the day applications open. {places} places, live every Saturday.
         </p>
         <div className="mt-10 max-w-lg"><WaitlistForm /></div>
         <Link to="/try" className="group mt-10 inline-flex items-center gap-1.5 text-[17px] font-medium text-ink">

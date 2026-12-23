@@ -7,7 +7,7 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import course
+from .. import course, fees
 from ..models import (AdminUser, Attendance, Capstone, DemoRegistration, Learner, Reflection, Settings,
                       Submission, now)
 from ..ratelimit import limit
@@ -183,7 +183,7 @@ def give_feedback(reflection_id: int, body: FeedbackIn, admin: AdminUser = Depen
 @admin_router.get("/attendance/{week}")
 def get_attendance(week: int, admin: AdminUser = Depends(require_admin), db: Session = Depends(get_db)):
     present = set(db.scalars(select(Attendance.learner_id).where(Attendance.week == week)))
-    learners = db.scalars(select(Learner).order_by(Learner.name)).all()
+    learners = db.scalars(select(Learner).where(fees.confirmed(fees.settings(db))).order_by(Learner.name)).all()
     return [{"learner_id": l.id, "name": l.name, "present": l.id in present} for l in learners]
 
 

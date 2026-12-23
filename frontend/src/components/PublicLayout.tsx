@@ -44,7 +44,7 @@ export default function PublicLayout() {
   }, [pathname, hash]);
 
   const cta = config?.applications_open
-    ? { to: "/apply", label: "Apply free" }
+    ? { to: "/apply", label: config.fee ? "Apply" : "Apply free" }
     : { to: "/waitlist", label: "Join the waitlist" };
 
   return (
@@ -71,7 +71,7 @@ export default function PublicLayout() {
           <div className="space-y-3">
             <Logo />
             <p className="max-w-xs text-sm leading-relaxed">
-              A free, live AI course for Nigerians. "Akada" is what we call someone who loves to learn.
+              A live AI course for Nigerians. "Akada" is what we call someone who loves to learn.
             </p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-3 text-sm">

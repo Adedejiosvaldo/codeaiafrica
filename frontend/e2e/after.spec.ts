@@ -44,3 +44,57 @@ test("a teaching assistant sees a shorter menu", async ({ page }) => {
   const menu = page.locator("aside nav").getByRole("link");
   await expect(menu).toHaveText(["Home", "Learners"]);
 });
+
+test("an accepted person confirms their place by paying, and another asks for a waiver", async ({ page }) => {
+  const admin = await adminApi();
+  const before = await (await admin.get("/api/admin/settings")).json();
+  await page.context().addCookies((await admin.storageState()).cookies);
+  // The team turns the fee on in Settings, and can't until the bank details are there
+  await page.goto("/admin/settings");
+  await page.getByRole("switch").nth(1).click();
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await expect(page.getByText(/Add the bank and account name/)).toBeVisible();
+  await page.getByLabel("Bank", { exact: true }).fill("Example Bank");
+  await page.getByLabel("Account number").fill("0123456789");
+  await page.getByLabel("Account name").fill("Akada Labs");
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await expect(page.getByText("Settings saved")).toBeVisible();
+
+  const tokens: string[] = [];
+  for (const [name, occupation] of [["Payer Person", "working"], ["Waiver Person", "student"]]) {
+    const email = `${name.split(" ")[0].toLowerCase()}@example.com`;
+    await admin.post("/api/applications", { data: { name, email, whatsapp: "0803 123 4567", is_adult: true, city: "Jos", country: "Nigeria", occupation, device: "phone_only",
+      live_sessions: "yes", lab_hours: "2_4", coded_before: "never", problem: "Traders near me lose track of who owes them money.", commits: true, consent: true } });
+    const row = (await (await admin.get("/api/admin/applications")).json()).find((a: { email: string }) => a.email === email);
+    tokens.push((await (await admin.patch(`/api/admin/applications/${row.id}`, { data: { status: "accepted" } })).json()).learner_token);
+  }
+  await page.goto("/");
+  await expect(page.getByText(/commitment fee of ₦1,000/).first()).toBeVisible();
+
+  await page.goto(`/learn/${tokens[0]}/lab/1`); // a lab link leads to the payment page
+  await expect(page.getByRole("heading", { name: "You have a place, Payer." })).toBeVisible();
+  await expect(page.getByText("₦2,500").first()).toBeVisible();
+  await page.getByLabel("Name on the account you paid from").fill("P Person");
+  await page.getByRole("button", { name: "I've paid" }).click();
+  await expect(page.getByRole("heading", { name: /checking your payment/ })).toBeVisible();
+
+  await page.goto(`/learn/${tokens[1]}`);
+  await page.getByRole("button", { name: "Ask for a waiver" }).click();
+  await page.getByLabel("Why can't you pay the fee?").fill("please");
+  await page.getByRole("button", { name: "Send my request" }).click();
+  await expect(page.getByText(/Tell us a bit more/)).toBeVisible();
+  await page.getByLabel("Why can't you pay the fee?").fill("I'm in final year and paying my own fees, so there's nothing left this month.");
+  await page.getByRole("button", { name: "Send my request" }).click();
+  await expect(page.getByRole("heading", { name: /got your request/ })).toBeVisible();
+
+  await page.goto("/admin/admissions?tab=payments");
+  await page.getByRole("button", { name: "Money received" }).click();
+  await expect(page.getByText(/received from 1 person/)).toBeVisible();
+  await page.getByRole("button", { name: "Approve waiver" }).click();
+  await expect(page.getByText(/1 waived/)).toBeVisible();
+  for (const token of tokens) {
+    await page.goto(`/learn/${token}`);
+    await expect(page.getByRole("heading", { name: /(Payer|Waiver)\./ })).toBeVisible();
+  }
+  await admin.put("/api/admin/settings", { data: before });
+});

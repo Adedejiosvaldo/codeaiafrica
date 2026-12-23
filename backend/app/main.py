@@ -13,7 +13,7 @@ from . import jobs
 from .config import Config, config as default_config, hosted_on_vercel
 from .db import Database
 from .models import AdminUser, Settings
-from .routers import admin, agent, ai, community, help, learner, messages, public, team
+from .routers import admin, agent, ai, community, fees, help, learner, messages, public, team
 from .services import make_client
 from .mailer import SMTPMailer
 from .ratelimit import RateLimiter
@@ -139,6 +139,8 @@ def create_app(cfg: Config | None = None):
     app.include_router(community.public)
     app.include_router(community.admin_router)
     app.include_router(agent.router)
+    app.include_router(fees.router)
+    app.include_router(fees.admin_router)
     app.include_router(help.learner_router)
     app.include_router(help.admin_router)
     app.include_router(admin.auth)

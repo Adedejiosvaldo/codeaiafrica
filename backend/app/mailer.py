@@ -1,4 +1,5 @@
 """Sending email over SMTP. Swappable (app.state.mailer) so tests can collect messages instead."""
+from datetime import date
 import smtplib
 import ssl
 from email.message import EmailMessage
@@ -64,7 +65,7 @@ def send_many(app, messages, admin_email="system"):
 
 # --------------------------------------------------------------------------- messages
 
-SIGN_OFF = "\n\nAkada Labs\nA free, practical AI course for Nigerians"
+SIGN_OFF = "\n\nAkada Labs\nA practical AI course for Nigerians"
 
 
 def learner_link(cfg, token):
@@ -87,6 +88,43 @@ def accepted(cfg, name, token, cohort):
             "We'll add you to the cohort WhatsApp group before the first live session." + SIGN_OFF)
 
 
+def _pay(cfg, learner, s):
+    from .fees import naira
+    due = date.fromisoformat(learner.fee_due_on)
+    return (f"Amount: {naira(learner.fee_amount)}\nBank: {s.bank_name}\nAccount number: {s.account_number}\nAccount name: {s.account_name}\n"
+            f"Pay by: {due:%A} {due.day} {due:%B}\n\n"
+            f"Then open your private link and tell us you've paid. Don't share the link:\n{learner_link(cfg, learner.token)}")
+
+
+def place_offered(cfg, learner, s):
+    use = f" {s.fee_use}" if s.fee_use else ""
+    return (f"You have a place in Akada Labs {s.cohort_name}: confirm it",
+            f"Hi {learner.name.split()[0]},\n\nCongratulations! We'd like you to join Akada Labs {s.cohort_name}.\n\n"
+            f"To confirm your place, pay a one-time commitment fee.{use}\n\n{_pay(cfg, learner, s)}\n\n"
+            "If you can't afford the fee, you can ask for a waiver on the same page. Write to us with your reason, and a person will read it "
+            "and decide. Please ask before the deadline.\n\nIf we don't hear from you by then, your place may go to someone on the waitlist." + SIGN_OFF)
+
+
+def waiver_declined(cfg, learner, s):
+    return ("About your fee waiver request",
+            f"Hi {learner.name.split()[0]},\n\nThank you for writing to us. We read your request carefully, but we can't waive the fee this time. "
+            f"We've given you more time to pay, and your place is still held for you.\n\n{_pay(cfg, learner, s)}\n\n"
+            "If something has changed, reply to this email." + SIGN_OFF)
+
+
+def payment_not_found(cfg, learner, s):
+    return ("We couldn't find your payment",
+            f"Hi {learner.name.split()[0]},\n\nYou told us you'd paid, but we can't see it in our account yet. If your bank shows it went through, "
+            f"reply with a screenshot of the receipt. If it failed, here are the details again.\n\n{_pay(cfg, learner, s)}" + SIGN_OFF)
+
+
+def place_lapsed(name, cohort):
+    return (f"Your place in Akada Labs {cohort}",
+            f"Hi {name.split()[0]},\n\nWe held a place for you in {cohort}, but it wasn't confirmed in time, so it's going to someone on the "
+            "waitlist. Please don't pay the fee now.\n\nIf you've already paid, or we've got this wrong, reply to this email and we'll sort it out. "
+            "You're welcome to apply for the next cohort." + SIGN_OFF)
+
+
 def waitlisted(name, cohort):
     return (f"Akada Labs {cohort}: you're on the waitlist",
             f"Hi {name.split()[0]},\n\nThank you for applying. All places in {cohort} are taken for now, but you're on our "
@@ -106,11 +144,16 @@ def still_reviewing(name):
             "We'll email you with a decision after applications close." + SIGN_OFF)
 
 
-def applications_open(cfg, cohort, close, extra=""):
+def applications_open(cfg, cohort, close, extra="", fee=None):
     when = f" Applications close {close}." if close else ""
+    cost = "It's free, it's 12 weeks,"
+    if fee:
+        from .fees import naira
+        cost = (f"Applying is free. If you get a place, you confirm it with a one-time commitment fee: {naira(fee['student'])}, or "
+                f"{naira(fee['working'])} if you're working. You can ask for a waiver if you can't afford it.\n\nIt's 12 weeks,")
     body = (f"Hello,\n\nYou asked us to tell you when Akada Labs opens. Applications for {cohort} are open now.{when}\n\n"
             f"Apply here (it takes about 5 minutes):\n{cfg.public_url.rstrip('/')}/apply\n\n"
-            "It's free, it's 12 weeks, and you'll finish with an AI tool of your own on the internet.")
+            f"{cost} and you'll finish with an AI tool of your own on the internet.")
     if extra:
         body += f"\n\n{extra}"
     return (f"Akada Labs {cohort} is open for applications", body + SIGN_OFF)

@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import HeroRibbons from "../../components/HeroRibbons";
 import { ApiError, api } from "../../lib/api";
+import { feeText } from "../../lib/fee";
 import { CODED, DEVICES, HOURS, LIVE, OCCUPATIONS, label } from "../../lib/labels";
 import { usePublicConfig } from "../../components/PublicLayout";
 import { Button, Card, ChoiceGroup, Field, LinkButton, PageLoader, TextArea, TextInput, cx } from "../../components/ui";
@@ -164,7 +165,10 @@ export default function Apply() {
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-16">
       <p className="text-[15px] text-[#5d636c]">{config.cohort_name} application · about 5 minutes</p>
       <h1 className="mt-3 text-[40px] font-semibold leading-[1.04] tracking-[-0.045em] text-ink sm:text-[60px]">Apply to Akada Labs.</h1>
-      <p className="mt-4 max-w-[34em] text-[19px] leading-relaxed text-[#5d636c]">We choose people for commitment, not certificates.</p>
+      <p className="mt-4 max-w-[34em] text-[19px] leading-relaxed text-[#5d636c]">
+        We choose people for commitment, not certificates.
+        {config.fee && <> Applying is free. If you get a place, you confirm it with a one-time fee of {feeText(config.fee)}. Can't afford it? You can write to us and ask for a waiver then. It won't affect your application.</>}
+      </p>
 
       <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-8">
       <div className="lg:col-span-8">

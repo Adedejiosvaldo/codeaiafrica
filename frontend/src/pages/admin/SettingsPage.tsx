@@ -47,14 +47,15 @@ function CourseSettings() {
       setForm(await api.put<SettingsData>("/admin/settings", form));
       toast("Settings saved");
     } catch (err) {
-      toast((err as ApiError).message, "error");
+      const { errors, message } = err as ApiError;
+      toast(Object.values(errors)[0] ?? message, "error");
     } finally {
       setBusy(false);
     }
   }
 
-  const num = (k: "cap" | "waitlist_size" | "labs_required") => (
-    <TextInput id={k} type="number" inputMode="numeric" min={k === "waitlist_size" ? 0 : 1} value={form[k]}
+  const num = (k: "cap" | "waitlist_size" | "labs_required" | "fee_student" | "fee_working" | "fee_days") => (
+    <TextInput id={k} type="number" inputMode="numeric" min={["waitlist_size", "fee_student", "fee_working"].includes(k) ? 0 : 1} value={form[k]}
       onChange={(e) => set(k, Number(e.target.value))} />
   );
 
@@ -82,6 +83,22 @@ function CourseSettings() {
               <Field label="Waitlist size" htmlFor="waitlist_size">{num("waitlist_size")}</Field>
               <Field label="Labs for a certificate" htmlFor="labs_required">{num("labs_required")}</Field>
             </div>
+          </section>
+          <section className="space-y-5 p-5 sm:p-6">
+            <h2 className="text-lg font-semibold">Commitment fee</h2>
+            <Toggle label="Accepted people pay to confirm their place" hint="Labs open once you confirm the payment or approve a waiver. People you've already accepted aren't charged."
+              checked={form.fee_on} onChange={(v) => set("fee_on", v)} />
+            <div className="grid gap-5 sm:grid-cols-3">
+              <Field label="Students and others (₦)" htmlFor="fee_student">{num("fee_student")}</Field>
+              <Field label="Working (₦)" htmlFor="fee_working">{num("fee_working")}</Field>
+              <Field label="Days to pay" htmlFor="fee_days">{num("fee_days")}</Field>
+              <Field label="Bank" htmlFor="bank_name"><TextInput id="bank_name" value={form.bank_name} onChange={(e) => set("bank_name", e.target.value)} /></Field>
+              <Field label="Account number" htmlFor="account_number"><TextInput id="account_number" inputMode="numeric" value={form.account_number} onChange={(e) => set("account_number", e.target.value)} /></Field>
+              <Field label="Account name" htmlFor="account_name"><TextInput id="account_name" value={form.account_name} onChange={(e) => set("account_name", e.target.value)} /></Field>
+            </div>
+            <Field label="Where the money goes" htmlFor="fee_use" hint="One sentence. Applicants and learners see it, so only promise what you'll do.">
+              <TextInput id="fee_use" maxLength={200} value={form.fee_use} onChange={(e) => set("fee_use", e.target.value)} />
+            </Field>
           </section>
           <section className="space-y-5 p-5 sm:p-6">
             <h2 className="text-lg font-semibold">Course</h2>

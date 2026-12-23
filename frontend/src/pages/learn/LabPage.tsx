@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Navigate, Link, useParams } from "react-router-dom";
 import {
   ArrowLeft, ArrowRight, Check, CheckCircle2, ChevronLeft, CloudOff, Eye, Lightbulb, LifeBuoy, Loader2, Lock, Play, RotateCcw, Sparkles, Square, Target, Terminal, Trash2, XCircle,
 } from "lucide-react";
@@ -35,6 +35,7 @@ export default function LabPage() {
   const { data: home } = useApi<LearnerDashboard>(choosing ? `/learner/${token}` : null);
   const [skipRecap, setSkipRecap] = useState(false);
 
+  if (error?.status === 402) return <Navigate to={`/learn/${token}`} replace />;
   if (error && !data) {
     return <div className="akada-ui grid min-h-dvh place-items-center px-4"><ErrorState message={error.message}
       action={<LinkButton to={`/learn/${token}`} variant="secondary">Back to your dashboard</LinkButton>} /></div>;

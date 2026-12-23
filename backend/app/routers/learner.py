@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import course, labs, progress
+from .. import course, fees, labs, progress
 from ..codes import check_code
 from ..labcontent.themes import THEMES
 from ..models import (Announcement, FollowUp, LabCode, LabStep, Learner, QuizAttempt, RecapAttempt, Reflection,
@@ -24,6 +24,8 @@ def get_learner(token: str, db: Session = Depends(get_db)):
     learner = db.scalar(select(Learner).where(Learner.token == token))
     if learner is None:
         raise HTTPException(404, "This link isn't valid. Check you copied all of it, or ask the team for yours.")
+    if learner.fee_status not in fees.CONFIRMED and fees.owes(db.scalar(select(Settings)), learner):
+        raise HTTPException(402, "Your place isn't confirmed yet. Open your learner link to confirm it.")
     return learner
 
 

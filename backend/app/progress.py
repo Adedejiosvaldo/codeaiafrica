@@ -46,7 +46,9 @@ def stage(s, today=None):
 
 
 def load_learners(db):
-    return db.scalars(select(Learner).order_by(Learner.name).options(
+    """Everyone on the course. People who still have to confirm their place are on the Payments list instead."""
+    from . import fees
+    return db.scalars(select(Learner).where(fees.confirmed(fees.settings(db))).order_by(Learner.name).options(
         selectinload(Learner.submissions), selectinload(Learner.quiz_attempts), selectinload(Learner.lab_steps),
         selectinload(Learner.lab_code), selectinload(Learner.reflections), selectinload(Learner.attendance),
         selectinload(Learner.application), selectinload(Learner.capstone), selectinload(Learner.follow_up))).all()
@@ -161,6 +163,7 @@ def summary_text(data, base_url=""):
 
 def todos(db, s, today=None):
     """What needs a person now, for the team's Home page. The most urgent come first."""
+    from . import fees
     out = []
 
     def add(key, count, text, link, admin_only=False):
@@ -182,7 +185,7 @@ def todos(db, s, today=None):
         add("reflections", n, plural(n, "reflection to answer", "reflections to answer"), "/admin/learners?tab=reflections")
         last = min(plan["current_week"], 12)
         taken = db.scalar(select(func.count(Attendance.id)).where(Attendance.week == last))
-        if db.scalar(select(func.count(Learner.id))) and not taken and now_stage != "after":
+        if db.scalar(select(func.count(Learner.id)).where(fees.confirmed(s))) and not taken and now_stage != "after":
             add("attendance", 1, f"register to take for week {last}", "/admin/learners?tab=attendance")
         note = db.scalar(select(SessionNote).where(SessionNote.week == last))
         if now_stage != "after" and not (note and (note.recording_url or note.summary)):
@@ -190,11 +193,17 @@ def todos(db, s, today=None):
     if now_stage in ("finish", "after"):
         n = db.scalar(select(func.count(Learner.id)).where(Learner.explained_at.is_(None), Learner.explanation_link != ""))
         add("explain", n, plural(n, "agent explanation to check", "agent explanations to check"), "/admin/learners?tab=explanations")
+    if s.fee_on:
+        waiting = Counter(db.scalars(select(Learner.fee_status)))
+        add("payments", waiting["sent"], plural(waiting["sent"], "payment to check", "payments to check"), "/admin/admissions?tab=payments", True)
+        add("waivers", waiting["asked"], plural(waiting["asked"], "waiver request to decide", "waiver requests to decide"), "/admin/admissions?tab=payments", True)
+        late = db.scalar(select(func.count(Learner.id)).where(Learner.fee_status.in_(("due", "declined")), Learner.fee_due_on < (today or lagos_today()).isoformat()))
+        add("unpaid", late, plural(late, "place not paid for in time", "places not paid for in time"), "/admin/admissions?tab=payments", True)
     add("score", unscored, plural(unscored, "application to score", "applications to score"), "/admin/admissions?filter=unscored")
     if not unscored:
         add("select", ready, plural(ready, "scored application to decide", "scored applications to decide"), "/admin/admissions?tab=selection", True)
     add("tell", untold, plural(untold, "decision to email", "decisions to email"), "/admin/messages", True)
-    groupless = db.scalar(select(func.count(Learner.id)).where(Learner.group_no.is_(None)))
+    groupless = db.scalar(select(func.count(Learner.id)).where(Learner.group_no.is_(None), fees.confirmed(s)))
     add("groups", groupless, plural(groupless, "learner without a group", "learners without a group"), "/admin/learners?tab=groups")
     return out
 

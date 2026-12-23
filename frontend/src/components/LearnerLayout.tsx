@@ -3,6 +3,7 @@ import { ArrowRight, Bot, ClipboardList, Home, Map } from "lucide-react";
 import type { LearnerDashboard } from "../lib/types";
 import { useApi } from "../lib/useApi";
 import { nextWeek } from "../lib/learner";
+import PlacePage from "../pages/learn/PlacePage";
 import { ErrorState, LinkButton, Logo, PageLoader, cx } from "./ui";
 
 export type LearnerContext = { data: LearnerDashboard; token: string; reload: () => void };
@@ -17,6 +18,7 @@ export default function LearnerLayout() {
   const { data, error, loading, reload } = useApi<LearnerDashboard>(`/learner/${token}`);
 
   if (loading && !data) return <div className="min-h-dvh"><PageLoader /></div>;
+  if (error?.status === 402) return <PlacePage token={token} onConfirmed={reload} />;
   if (error || !data) {
     return (
       <div className="grid min-h-dvh place-items-center px-4">

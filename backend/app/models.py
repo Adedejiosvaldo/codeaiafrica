@@ -50,6 +50,15 @@ class Settings(Base):
     nudges_on: Mapped[bool] = mapped_column(Boolean, default=True)
     # Invite link to the learners' community (WhatsApp or similar)
     community_link: Mapped[str] = mapped_column(String(500), default="")
+    # The commitment fee (fees.py). Off until the bank details are filled in.
+    fee_on: Mapped[bool] = mapped_column(Boolean, default=False)
+    fee_student: Mapped[int] = mapped_column(Integer, default=1000)  # naira; everyone who isn't working
+    fee_working: Mapped[int] = mapped_column(Integer, default=2500)
+    fee_days: Mapped[int] = mapped_column(Integer, default=5)
+    fee_use: Mapped[str] = mapped_column(String(200), default="The money goes towards data and prizes for learners who finish.")
+    bank_name: Mapped[str] = mapped_column(String(80), default="")
+    account_number: Mapped[str] = mapped_column(String(20), default="")
+    account_name: Mapped[str] = mapped_column(String(120), default="")
 
 
 class WaitlistEntry(Base):
@@ -87,6 +96,8 @@ class Application(Base):
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # The decision we last emailed them about, so decision emails are only sent once per change
     notified_status: Mapped[str] = mapped_column(String(20), default="")
+    # Had a place but didn't confirm it in time, so selection doesn't offer it to them again
+    place_lapsed: Mapped[bool] = mapped_column(Boolean, default=False)
 
     learner: Mapped["Learner | None"] = relationship(back_populates="application")
 
@@ -111,6 +122,13 @@ class Learner(Base):
     # When the team accepted their explanation of their agent (needed for the certificate)
     explained_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     explanation_link: Mapped[str] = mapped_column(String(500), default="")
+    # The commitment fee (fees.py explains the statuses)
+    fee_status: Mapped[str] = mapped_column(String(20), default="none")
+    fee_amount: Mapped[int] = mapped_column(Integer, default=0)
+    fee_due_on: Mapped[str] = mapped_column(String(10), default="")
+    fee_payer: Mapped[str] = mapped_column(String(120), default="")  # the name on the account they paid from
+    fee_reason: Mapped[str] = mapped_column(Text, default="")  # why they asked for a waiver; cleared once decided
+    fee_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     application: Mapped[Application] = relationship(back_populates="learner")
     submissions: Mapped[list["Submission"]] = relationship(back_populates="learner", cascade="all, delete-orphan")

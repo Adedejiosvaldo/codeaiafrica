@@ -74,7 +74,7 @@ export function Finished({ lab, token, hasMore, onClose, onMore }:
   const toast = useToast();
   const [text, setText] = useState(lab.share);
   const link = `${window.location.origin}/`;
-  const message = `${text.trim()}\n\nI'm building an AI agent at Akada Labs, free for Nigerian beginners: ${link}`;
+  const message = `${text.trim()}\n\nI'm building an AI agent at Akada Labs, a course for Nigerian beginners: ${link}`;
   return (
     <Sheet title={`Week ${lab.week} done`} onClose={onClose}>
       <div className="space-y-6">

@@ -68,11 +68,11 @@ export default function Try() {
             You've seen it. Now build it.
           </h2>
           <p className="mt-6 max-w-[34em] text-[19px] leading-relaxed text-[#5d636c]">
-            In the course you write this agent yourself, in Python, by week 5. Twelve free, live Saturdays.
+            In the course you write this agent yourself, in Python, by week 5. Twelve live Saturdays.
           </p>
           <div className="mt-9 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
             <LinkButton to={open ? "/apply" : "/waitlist"} size="lg" className="!rounded-lg !bg-ink !text-white hover:!bg-[#2a2f2c]">
-              {open ? "Apply free" : "Join the waitlist"}
+              {open ? "Apply" : "Join the waitlist"}
             </LinkButton>
             <Link to="/" className="group inline-flex items-center gap-1.5 text-[17px] font-medium text-ink">
               See the 12 weeks <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />

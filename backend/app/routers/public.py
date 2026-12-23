@@ -2,7 +2,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import course
+from .. import course, fees
 from ..models import Application, Settings, WaitlistEntry, now
 from ..schemas import ApplicationIn, WaitlistIn
 from ..ratelimit import limit
@@ -27,6 +27,7 @@ def public_config(db: Session = Depends(get_db)):
         "demo_day": s.demo_day,
         "start_date": s.start_date,
         "contact_email": s.contact_email,
+        "fee": fees.public(s),
     }
 
 
