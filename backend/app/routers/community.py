@@ -41,7 +41,8 @@ def save_reflection(week: int, body: ReflectionIn, learner: Learner = Depends(ge
         raise HTTPException(404, "There's no such week.")
     r = db.scalar(select(Reflection).where(Reflection.learner_id == learner.id, Reflection.week == week))
     if r:
-        r.text, r.updated_at = body.text.strip(), now()
+        if r.text != body.text.strip():  # a new answer needs a new reply
+            r.text, r.updated_at, r.feedback, r.feedback_by, r.feedback_at = body.text.strip(), now(), "", "", None
     else:
         db.add(Reflection(learner_id=learner.id, week=week, text=body.text.strip()))
     db.commit()
@@ -83,6 +84,10 @@ def certificate(request: Request, learner: Learner = Depends(get_learner), db: S
         return {**base, "available": False, "reason": f"Complete {s.labs_required - done} more lab{'s' if s.labs_required - done != 1 else ''} to earn your certificate."}
     if not s.certificates_open:
         return {**base, "available": False, "reason": "You've earned it! Certificates are issued at demo day."}
+    if s.explanation_required and learner.explained_at is None and not learner.certificate_code:
+        return {**base, "available": False, "needs_explanation": True, "explanation_link": learner.explanation_link,
+                "reason": ("We've got your recording. Someone on the team will watch it and confirm soon." if learner.explanation_link
+                           else "One last thing: explain how your agent works in 2 minutes, live or in a recording.")}
     if not learner.certificate_code:
         learner.certificate_code = "AKL-" + "-".join(secrets.token_hex(2).upper() for _ in range(2))
         learner.certificate_issued_at = now()

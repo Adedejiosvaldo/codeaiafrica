@@ -1,146 +1,100 @@
+from .steps import code, explain, gaps, order, predict
+
 WEEK7 = {
     "week": 7,
-    "title": "LLMs through an API",
-    "intro": "A large language model (LLM) is a program that predicts likely next words. Companies run them on big servers "
-             "and let you use them through an **API**: you send text over the internet and get text back. In this lab you'll "
-             "call one from Python, steer it, pull structured data out of a bank SMS, and handle failures like a professional.",
-    "uses_ai": True,
-    "setup": "from akada import ask, chat, usage, AIError\n",
+    "title": "Ask your documents",
+    "ability": "Answers from a document and says where it found the answer",
+    "intro": "Your agent can search short answers. Real knowledge lives in documents. Today you'll split one into pieces, find the right piece, "
+             "and make your agent show its source. This is called **RAG**: retrieval-augmented generation.",
+    "share": "<<agent_name>> now shows where its answers come from. I checked one, and it said: ",
     "steps": [
-        {
-            "id": "first-call",
-            "title": "Your first AI call",
-            "body": """In this lab, `ask` sends a question to an AI model and returns its reply as a string:
+        predict("chunks", "Why not send the whole document?",
+                "`DOC` is loaded for you. It's a short <<doc_name>>. A real one could be 200 pages.",
+                "Why split a long document into pieces first?",
+                ["Models can't read documents", "So you only send the parts that matter, which is cheaper and easier for the model", "To make the document shorter"], 1,
+                "You'd pay for every page, every time, and the important line can get lost. Sending 2 good pieces beats sending 200 pages.", lesson="Split it"),
+        code("look", "Read it first",
+             "Never build on a document you haven't read. Problems in the document become problems in the answers.",
+             "Print the document, then count its characters with `len(...)` and save that in `size_of_doc`.",
+             'print(DOC)\nsize_of_doc = \nprint(size_of_doc, "characters")\n',
+             """assert size_of_doc == len(DOC), "Use len(DOC) to count the characters." """,
+             "size_of_doc = len(DOC)", 'print(DOC)\nsize_of_doc = len(DOC)\nprint(size_of_doc, "characters")\n', lesson="Split it"),
+        gaps("split", "Split at natural breaks",
+             """A good piece is about **one** thing. This document has a blank line between sections, so split there.
 
-```python
-reply = ask("Name three Nigerian dishes.")
-print(reply)
-```
+In Python, `\\n` means "new line". A blank line is two in a row: `\\n\\n`.""",
+             "Fill the gap to split `DOC` into sections, then give each one a number.",
+             'def split_doc(text):\n    parts = text.split("____")\n    return [p.strip() for p in parts if p.strip()]\n\nfor number, piece in enumerate(split_doc(DOC)):\n    print(number, piece[:50])\n',
+             ["\\n\\n"],
+             """_p = split_doc(DOC)
+assert len(_p) == 5, f"This document has 5 sections, but you made {len(_p)}. Split at a blank line."
+assert split_doc("a\\n\\n\\n\\nb") == ["a", "b"], "Keep the part that skips empty pieces." """,
+             "A blank line is two new lines in a row. Type backslash n, twice.",
+             agent="split_doc", defines=["split_doc"], lesson="Split it"),
+        predict("bad-split", "What a bad split does",
+                "Imagine splitting every 40 characters instead. One piece ends with: \"The deposit is not\" and the next one starts with: \"refunded once we begin\".",
+                "What could go wrong?",
+                ["Nothing, the words are all there", "The agent might read only the first piece and give the wrong answer", "Python will crash"], 1,
+                "Each piece is searched and read on its own. Cut a rule in half and you change what it says. Many wrong RAG answers start here, not in the model.", lesson="Split it"),
+        gaps("retrieve", "Find the right pieces",
+             """This is last week's search with one change: it returns the best **two** pieces, with their numbers, so your agent can say where it looked.
 
-Behind the scenes, your code sends a request to the Akada Labs server, which adds a secret **API key** and forwards it to the AI provider. The key proves who's paying for the call, so it must never appear in your code or a shared notebook. Here, the server keeps it safe for you.
+`sorted(..., reverse=True)` puts the highest scores first, and `[:k]` keeps the first `k`.""",
+             "Fill the gaps in `retrieve`.",
+             'PIECES = []\nPIECE_NUMBERS = []\n\ndef retrieve(question, k=2):\n    if not PIECES:\n        PIECES.extend(____(DOC))\n        PIECE_NUMBERS.extend(embed(PIECES))\n    numbers = embed(question)\n    scores = [similarity(numbers, n) for n in PIECE_NUMBERS]\n    ranked = sorted(range(len(PIECES)), key=lambda i: scores[i], reverse=____)\n    return [(i, PIECES[i]) for i in ranked[:____]]\n\nfor number, piece in retrieve("<<doc_question>>"):\n    print(number, piece[:60])\n',
+             ["split_doc", "True", "k"],
+             """_r = retrieve("<<doc_question>>")
+assert len(_r) == 2, "With k=2, retrieve should return 2 pieces."
+assert len(retrieve("<<doc_question>>", k=1)) == 1, "Use k to decide how many pieces to keep."
+_s = [similarity(embed("<<doc_question>>"), n) for n in PIECE_NUMBERS]
+assert _r[0][0] == max(range(len(_s)), key=lambda i: _s[i]), "The best piece should come first. Sort from high to low." """,
+             "Split the document with your own function. Highest first means reversed. Keep k of them.",
+             agent="retrieve", defines=["PIECES", "PIECE_NUMBERS", "retrieve"], lesson="Find it"),
+        order("search-doc", "Hand them over with labels",
+              """Label each piece, so the model can name its source, like [2].
 
-Each call takes a second or two, and you have a limited number per day (the counter is at the top of the page). If you run exactly the same request again today, you get the saved reply for free.""",
-            "task": "Use `ask` to ask the model to explain what an API is, in one sentence. Store the answer in `reply` and print it.",
-            "starter": "reply = \nprint(reply)\n",
-            "check": """assert isinstance(reply, str) and reply.strip(), "reply should hold the text that ask(...) returns."
-assert 'ask(' in __code__, "Use the ask(...) function." """,
-            "hint": "reply = ask(\"Explain what an API is, in one sentence.\")",
-            "solution": "reply = ask(\"Explain what an API is, in one sentence.\")\nprint(reply)\n",
-        },
-        {
-            "id": "system",
-            "title": "Steer it with a system prompt",
-            "body": """Every chat has hidden instructions called the **system prompt**. It sets who the model should be and how it should answer. Change it and the same question gets a very different answer:
-
-```python
-ask("What is a budget?", system="You are a primary school teacher. Use very simple words.")
-ask("What is a budget?", system="You are a finance professor. Be precise and formal.")
-```
-
-Apps use system prompts all the time: a bank chatbot's system prompt might say "Only answer questions about our products, and never ask for a PIN".""",
-            "task": "Ask the same question, \"What is inflation?\", twice: once with a system prompt telling it to answer in Nigerian Pidgin (store in `pidgin`), and once as a formal economics lecturer (store in `formal`). Print both.",
-            "starter": "question = \"What is inflation?\"\n\npidgin = \nformal = \n\nprint(pidgin)\nprint('---')\nprint(formal)\n",
-            "check": """assert isinstance(pidgin, str) and pidgin.strip() and isinstance(formal, str) and formal.strip(), "Both pidgin and formal should come from ask(...)."
-assert __code__.count('system=') >= 2, "Give each call its own system= prompt."
-assert pidgin != formal, "The two answers are identical. Make the two system prompts different." """,
-            "hint": "pidgin = ask(question, system=\"You explain things in Nigerian Pidgin, in 2 sentences.\")",
-            "solution": "question = \"What is inflation?\"\n\npidgin = ask(question, system=\"You explain things in Nigerian Pidgin, in 2 sentences.\")\nformal = ask(question, system=\"You are a formal economics lecturer. Answer in 2 sentences.\")\n\nprint(pidgin)\nprint('---')\nprint(formal)\n",
-        },
-        {
-            "id": "temperature",
-            "title": "Temperature: focused or creative",
-            "body": """At each step, the model has many possible next words, each with a probability. **Temperature** controls how it picks:
-
-- `temperature=0`: nearly always picks the most likely word. Answers are focused and repeatable. Use it for facts and data extraction.
-- `temperature=1` or more: takes more chances. Answers are more varied and creative, and more likely to go wrong.
-
-```python
-ask("Suggest a name for a Lagos food delivery app.", temperature=1.2)
-```
-
-Because identical requests are saved for the day, change the prompt slightly if you want to see a fresh high-temperature answer.""",
-            "task": "Ask for a slogan for a jollof rice restaurant twice: with `temperature=0` (store in `calm`) and with `temperature=1.3` (store in `wild`). Print both and compare.",
-            "starter": "prompt = \"Write a one-line slogan for a jollof rice restaurant in Ibadan.\"\n\ncalm = \nwild = \n\nprint('calm:', calm)\nprint('wild:', wild)\n",
-            "check": """import re as _re
-assert isinstance(calm, str) and calm.strip() and isinstance(wild, str) and wild.strip(), "calm and wild should both come from ask(...)."
-temps = [float(t) for t in _re.findall(r"temperature\\s*=\\s*([0-9.]+)", __code__)]
-assert any(t == 0 for t in temps), "Use temperature=0 for calm."
-assert any(t >= 1 for t in temps), "Use a temperature of 1 or more for wild." """,
-            "hint": "calm = ask(prompt, temperature=0)\nwild = ask(prompt, temperature=1.3)",
-            "solution": "prompt = \"Write a one-line slogan for a jollof rice restaurant in Ibadan.\"\n\ncalm = ask(prompt, temperature=0)\nwild = ask(prompt, temperature=1.3)\n\nprint('calm:', calm)\nprint('wild:', wild)\n",
-        },
-        {
-            "id": "json",
-            "title": "From messy text to clean data",
-            "body": """LLMs reply with text, but programs need data. The trick is to ask for **JSON**, a format Python can read into a dictionary, and to say exactly which fields you want and in what format:
-
-```python
-prompt = '''Extract the city and temperature from this sentence.
-Reply with JSON only, with keys "city" (text) and "celsius" (a number).
-
-Sentence: It's a hot 34 degrees in Kano today.'''
-```
-
-Models sometimes wrap JSON in ```` ``` ```` fences, so the starter code includes `parse_json`, which strips them and turns the text into a dictionary. Use `temperature=0` for extraction: you want the same answer every time.""",
-            "task": "Write a prompt that turns the bank SMS into JSON with exactly three keys: `name` (who sent the money), `amount` (a number, no currency or commas) and `date` (YYYY-MM-DD). Store the dictionary in `data`.",
-            "starter": "import json, re\n\ndef parse_json(text):\n    text = re.sub(r\"^```(json)?|```$\", \"\", text.strip(), flags=re.MULTILINE).strip()\n    return json.loads(text)\n\nsms = \"Acct:****4521 Amt:NGN15,500.00 CR Desc:TRF FROM ADEBAYO OLUWASEUN/OPAY Date:12-Mar-2026 14:22 Bal:NGN48,210.35\"\n\nprompt = f\"\"\"\n\n{sms}\n\"\"\"\n\ndata = \nprint(data)\n",
-            "check": """assert isinstance(data, dict), "data should be a dictionary. Use parse_json(ask(prompt, temperature=0))."
-missing = {"name", "amount", "date"} - set(data)
-assert not missing, f"The JSON is missing {sorted(missing)}. Name each key in your prompt."
-assert abs(float(str(data["amount"]).replace(",", "")) - 15500) < 0.01, "amount should be 15500. Say 'a number with no currency or commas' in your prompt."
-assert str(data["date"]) == "2026-03-12", "date should be 2026-03-12. Show the YYYY-MM-DD format in your prompt."
-assert "ADEBAYO" in str(data["name"]).upper(), "name should be the sender, ADEBAYO OLUWASEUN." """,
-            "hint": "prompt = f\"\"\"Extract from this bank SMS. Reply with JSON only, with keys:\nname (who sent the money), amount (a number, no currency or commas), date (YYYY-MM-DD).\n\n{sms}\"\"\"\ndata = parse_json(ask(prompt, temperature=0))",
-            "solution": "import json, re\n\ndef parse_json(text):\n    text = re.sub(r\"^```(json)?|```$\", \"\", text.strip(), flags=re.MULTILINE).strip()\n    return json.loads(text)\n\nsms = \"Acct:****4521 Amt:NGN15,500.00 CR Desc:TRF FROM ADEBAYO OLUWASEUN/OPAY Date:12-Mar-2026 14:22 Bal:NGN48,210.35\"\n\nprompt = f\"\"\"Extract the details from this bank SMS. Reply with JSON only, with exactly these keys:\nname (who sent the money), amount (a number, no currency or commas), date (YYYY-MM-DD).\n\n{sms}\n\"\"\"\n\ndata = parse_json(ask(prompt, temperature=0))\nprint(data)\n",
-        },
-        {
-            "id": "failures",
-            "title": "When calls fail",
-            "body": """Real APIs fail: the internet drops, the service is busy, or you've used up your quota. A good program expects this and stays calm instead of crashing.
-
-In Python you catch errors with `try` and `except`:
-
-```python
-try:
-    reply = ask("Hello")
-except AIError as error:
-    reply = f"Sorry, that didn't work: {error}"
-```
-
-`AIError` is the error this lab's helpers raise when a call fails. The message says what went wrong.""",
-            "task": "Write `safe_ask(prompt)` that returns the model's reply, or a string starting with `\"Error:\"` if the call fails. It must never crash. The check makes a call fail on purpose.",
-            "starter": "def safe_ask(prompt):\n    # use try / except AIError\n    pass\n\nprint(safe_ask(\"Say hello in Hausa.\"))\n",
-            "check": """import akada
-akada._fail_next = "The AI service is busy right now. Wait a minute and try again."
-try:
-    result = safe_ask("hello")
-except Exception as e:
-    raise AssertionError(f"safe_ask crashed with {type(e).__name__}. Catch it with except AIError as error:")
-finally:
-    akada._fail_next = None
-assert isinstance(result, str) and result.startswith("Error:"), "When the call fails, return a string that starts with 'Error:'."
-assert "busy" in result, "Include the error message, like f\\"Error: {error}\\", so people know what went wrong." """,
-            "hint": "def safe_ask(prompt):\n    try:\n        return ask(prompt)\n    except AIError as error:\n        return f\"Error: {error}\"",
-            "solution": "def safe_ask(prompt):\n    try:\n        return ask(prompt)\n    except AIError as error:\n        return f\"Error: {error}\"\n\nprint(safe_ask(\"Say hello in Hausa.\"))\n",
-        },
-        {
-            "id": "budget",
-            "title": "Calls cost money",
-            "body": """Every AI call costs the API key's owner money, measured in **tokens** (pieces of words). That's why this lab gives each learner a daily limit, and why real companies watch their usage closely.
-
-Habits that save calls:
-
-- Store a reply in a variable and reuse it, instead of calling again.
-- Use the smallest model that does the job.
-- Keep prompts short: send only the text the model needs.
-
-When you deploy your capstone in week 11, you'll use your own free API key, stored as a secret on Hugging Face. The same habits will keep you inside the free tier.""",
-            "task": "Call `usage()` to see your calls today. Store how many you have left in `left` and print it.",
-            "starter": "info = usage()\nprint(info)\n\nleft = \nprint(f\"I have {left} AI calls left today.\")\n",
-            "check": """assert isinstance(left, int), "left should be a whole number: info[\\"remaining\\"]."
-assert left >= 0, "left can't be negative." """,
-            "hint": "left = info[\"remaining\"]",
-            "solution": "info = usage()\nprint(info)\n\nleft = info[\"remaining\"]\nprint(f\"I have {left} AI calls left today.\")\n",
-        },
+`"\\n\\n".join(...)` glues a list of texts together with a blank line between them.""",
+              "Tap the lines in order to build `search_doc`.",
+              ["def search_doc(question):", "    found = retrieve(question)", "    labelled = [f\"[{number}] {piece}\" for number, piece in found]", "    return \"\\n\\n\".join(labelled)"],
+              """_t = search_doc("<<doc_question>>")
+assert isinstance(_t, str) and "[" in _t, "search_doc should return the labelled pieces as one text." """,
+              "Find the pieces, label them, then join them.",
+              agent="search_doc", defines=["search_doc"], lesson="Find it"),
+        gaps("tool", "Add it to your agent",
+             """The description does two jobs here: it says when to use the tool, and it tells the model to show its source.""",
+             "Fill the gaps to add `search_doc` as a tool.",
+             'TOOLS = [t for t in TOOLS if t["function"]["name"] != "search_doc"] + [{\n    "type": "function",\n    "function": {\n        "name": "____",\n        "description": "Search the <<doc_name>>. Answer only from what it returns, and show the number of the piece you used, like [2]. If the answer isn\'t there, say so.",\n        "parameters": {\n            "type": "object",\n            "properties": {"____": {"type": "string"}},\n            "required": ["question"],\n        },\n    },\n}]\nFUNCTIONS = {**FUNCTIONS, "search_doc": search_doc}\nprint([t["function"]["name"] for t in TOOLS])\n',
+             ["search_doc", "question"],
+             """_f = TOOLS[-1]["function"]
+assert _f["name"] == "search_doc", "The name must match your function."
+assert "question" in _f["parameters"]["properties"], "The input is called question." """,
+             "Look at `def search_doc(question):`.",
+             agent="doc_tools", defines=["TOOLS", "FUNCTIONS"], lesson="Use it"),
+        code("ask", "Ask, then check the source",
+             "An answer with a source is only useful if someone checks it. Today that's you.",
+             "Ask your agent the question below, with a log. Then find the piece it used and make sure the answer is really there.",
+             'log = []\nquestion = "<<doc_question>>"\nanswer = \nprint(answer)\nfor line in log:\n    print(line)\n',
+             """assert isinstance(answer, str) and answer.strip(), "answer should hold what run_agent brings back."
+assert "run_agent(" in __code__ and "log=log" in __code__.replace(" ", ""), "Use run_agent(question, log=log)." """,
+             "answer = run_agent(question, log=log)",
+             'log = []\nquestion = "<<doc_question>>"\nanswer = run_agent(question, log=log)\nprint(answer)\nfor line in log:\n    print(line)\n', lesson="Use it"),
+        code("break-it", "Ask what isn't there",
+             "The search always returns something, even when nothing fits. Will your agent notice?",
+             "Ask your agent something the document doesn't cover, and save the reply in `honest`.",
+             'honest = \nprint(honest)\n',
+             """assert "run_agent(" in __code__, "Use run_agent(...)."
+assert isinstance(honest, str) and honest.strip(), "honest should hold your agent's reply." """,
+             'honest = run_agent("<<doc_missing>>")', 'honest = run_agent("<<doc_missing>>")\nprint(honest)\n', lesson="Break it"),
+        explain("why", "Search problem or model problem?",
+                "When a RAG agent is wrong, there are two suspects: it found the wrong piece, or it read the right piece badly.",
+                "How could you use the log to tell which one it was?", lesson="Break it"),
+        code("chunker", "Compare with a real chunker",
+             """Real documents don't always have neat blank lines. The `chunk` helper uses the open-source [RAG Document Chunker](https://github.com/Adedejiosvaldo/rag-chunker), which tries paragraphs, then lines, then sentences, then words.""",
+             "Split `DOC` with `chunk(DOC, size=200, overlap=20)` into `pro`, and count how many pieces end with a full stop in `clean`.",
+             'pro = \nclean = \nprint(clean, "of", len(pro), "pieces end cleanly")\n',
+             """assert isinstance(pro, list) and len(pro) >= 4, "pro should be chunk(DOC, size=200, overlap=20)."
+assert clean == sum(p.strip().endswith(".") for p in pro), "Count the pieces where piece.strip().endswith(\\".\\") is True." """,
+             'pro = chunk(DOC, size=200, overlap=20)\nclean = sum(p.strip().endswith(".") for p in pro)',
+             'pro = chunk(DOC, size=200, overlap=20)\nclean = sum(p.strip().endswith(".") for p in pro)\nprint(clean, "of", len(pro), "pieces end cleanly")\n', stretch=True, lesson="Go deeper"),
     ],
 }

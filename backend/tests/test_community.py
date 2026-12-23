@@ -55,7 +55,7 @@ def test_certificate_flow(client, admin, open_applications):
     cert = client.get(f"/api/learner/{token}/certificate").json()
     assert cert["available"] is False and "demo day" in cert["reason"]
     s = admin.get("/api/admin/settings").json()
-    admin.put("/api/admin/settings", json={**s, "certificates_open": True})
+    admin.put("/api/admin/settings", json={**s, "certificates_open": True, "explanation_required": False})
     cert = client.get(f"/api/learner/{token}/certificate").json()
     assert cert["available"] and cert["code"].startswith("AKL-")
     assert client.get(f"/api/learner/{token}/certificate").json()["code"] == cert["code"]  # stable

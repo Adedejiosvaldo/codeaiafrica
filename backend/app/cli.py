@@ -4,6 +4,7 @@
     python -m app.cli seed-demo        # fills an empty database with demo data for trying the app
     python -m app.cli backup /data/backups [--keep 14]   # safe copy of the live SQLite database
     python -m app.cli migrate          # bring the database schema up to date (run on every start)
+    python -m app.cli daily            # send today's automatic emails; run it once a day from cron
 """
 import getpass
 import random
@@ -157,6 +158,12 @@ def backup(directory, keep=14):
     print(f"Backed up to {tmp}.gz ({len(backups[-keep:])} kept)")
 
 
+def daily():
+    from . import jobs
+    from .main import create_app
+    print(jobs.daily(create_app(config)))
+
+
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "create-admin":
         create_admin(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "")
@@ -164,6 +171,8 @@ if __name__ == "__main__":
         seed_demo()
     elif len(sys.argv) == 2 and sys.argv[1] == "migrate":
         migrate()
+    elif len(sys.argv) == 2 and sys.argv[1] == "daily":
+        daily()
     elif len(sys.argv) >= 3 and sys.argv[1] == "backup":
         keep = int(sys.argv[sys.argv.index("--keep") + 1]) if "--keep" in sys.argv else 14
         backup(sys.argv[2], keep)

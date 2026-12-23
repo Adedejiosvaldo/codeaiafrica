@@ -1,14 +1,17 @@
 """Akada Labs web app: the API, plus the built frontend when present."""
-from fastapi import FastAPI, Request
+import hmac
+
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import select
 
+from . import jobs
 from .config import Config, config as default_config, hosted_on_vercel
 from .db import Database
 from .models import AdminUser, Settings
-from .routers import admin, ai, community, learner, messages, public
+from .routers import admin, agent, ai, community, help, learner, messages, public, team
 from .services import make_client
 from .mailer import SMTPMailer
 from .ratelimit import RateLimiter
@@ -64,9 +67,25 @@ def add_missing_columns(engine):
                     conn.execute(text(f"CREATE UNIQUE INDEX IF NOT EXISTS uq_{table.name}_{col.name} ON {table.name} ({col.name})"))
 
 
+def behind(engine):
+    """True if the database is missing a table or column the app needs."""
+    from sqlalchemy import inspect
+    from .db import Base
+    inspector = inspect(engine)
+    have = {t: {c["name"] for c in inspector.get_columns(t)} for t in inspector.get_table_names()}
+    return any(t.name not in have or {c.name for c in t.columns} - have[t.name] for t in Base.metadata.sorted_tables)
+
+
 def bootstrap(db, cfg):
-    db.create_all()
-    add_missing_columns(db.engine)
+    from sqlalchemy import inspect
+    if inspect(db.engine).has_table("alembic_version"):
+        # Migrations look after this database. Creating tables here would make the next migration fail.
+        if behind(db.engine):
+            print("The database needs updating. Run: python -m app.cli migrate")
+            return
+    else:
+        db.create_all()
+        add_missing_columns(db.engine)
     with db.Session() as s:
         if s.scalar(select(Settings)) is None:
             s.add(Settings())
@@ -110,7 +129,11 @@ def create_app(cfg: Config | None = None):
     app.include_router(community.learner_router)
     app.include_router(community.public)
     app.include_router(community.admin_router)
+    app.include_router(agent.router)
+    app.include_router(help.learner_router)
+    app.include_router(help.admin_router)
     app.include_router(admin.auth)
+    app.include_router(team.router)
     app.include_router(admin.router)
 
     @app.get("/api/health")
@@ -124,6 +147,14 @@ def create_app(cfg: Config | None = None):
             from .services import chunker_alive
             status["chunker"] = "ok" if chunker_alive(cfg, app.state.http) else "unreachable"
         return status
+
+    @app.get("/api/cron/daily", include_in_schema=False)
+    def cron_daily(request: Request):
+        """Called once a day by the host's scheduler with "Authorization: Bearer <CRON_SECRET>"."""
+        given = request.headers.get("authorization", "")
+        if not cfg.cron_secret or not hmac.compare_digest(given.encode(), f"Bearer {cfg.cron_secret}".encode()):
+            raise HTTPException(404, "Not found.")
+        return jobs.daily(app)
 
     dist = cfg.frontend_dist
     if not hosted_on_vercel() and dist.is_dir():

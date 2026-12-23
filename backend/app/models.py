@@ -42,6 +42,14 @@ class Settings(Base):
     session_time: Mapped[str] = mapped_column(String(40), default="10:00 WAT")
     # Learners who've done enough labs can see and print their certificate once this is on
     certificates_open: Mapped[bool] = mapped_column(Boolean, default=False)
+    # A certificate also needs a short live or recorded explanation of their agent, marked by the team
+    explanation_required: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Learners type their own code until week 9 (pasting inside the labs always works)
+    block_paste: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Midweek emails to learners who haven't started this week's lab, and the Friday summary to the team
+    nudges_on: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Invite link to the learners' community (WhatsApp or similar)
+    community_link: Mapped[str] = mapped_column(String(500), default="")
 
 
 class WaitlistEntry(Base):
@@ -94,6 +102,15 @@ class Learner(Base):
     # Set the first time the certificate is issued; anyone can verify it at /verify/<code>
     certificate_code: Mapped[str | None] = mapped_column(String(20), unique=True, nullable=True)
     certificate_issued_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # The agent they're building: its theme (labcontent/themes.py) and its name
+    theme: Mapped[str] = mapped_column(String(20), default="shop")
+    agent_name: Mapped[str] = mapped_column(String(40), default="")
+    group_no: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # When someone on the team last reached out, so the at-risk list doesn't ask twice
+    contacted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # When the team accepted their explanation of their agent (needed for the certificate)
+    explained_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    explanation_link: Mapped[str] = mapped_column(String(500), default="")
 
     application: Mapped[Application] = relationship(back_populates="learner")
     submissions: Mapped[list["Submission"]] = relationship(back_populates="learner", cascade="all, delete-orphan")
@@ -104,6 +121,12 @@ class Learner(Base):
     attendance: Mapped[list["Attendance"]] = relationship(cascade="all, delete-orphan")
     ai_usage: Mapped[list["AIUsage"]] = relationship(cascade="all, delete-orphan")
     ai_cache: Mapped[list["AICache"]] = relationship(cascade="all, delete-orphan")
+    lab_code: Mapped[list["LabCode"]] = relationship(cascade="all, delete-orphan")
+    recaps: Mapped[list["RecapAttempt"]] = relationship(cascade="all, delete-orphan")
+    help_messages: Mapped[list["HelpMessage"]] = relationship(cascade="all, delete-orphan")
+    notes: Mapped[list["LearnerNote"]] = relationship(cascade="all, delete-orphan")
+    follow_up: Mapped["FollowUp | None"] = relationship(cascade="all, delete-orphan")
+    sent_emails: Mapped[list["SentEmail"]] = relationship(cascade="all, delete-orphan")
 
 
 class Submission(Base):
@@ -232,4 +255,93 @@ class DemoRegistration(Base):
     name: Mapped[str] = mapped_column(String(120))
     email: Mapped[str] = mapped_column(String(254), unique=True)
     organisation: Mapped[str] = mapped_column(String(160), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class LabCode(Base):
+    """A learner's work on one lab step, saved to their account so it follows them between devices."""
+    __tablename__ = "lab_code"
+    __table_args__ = (UniqueConstraint("learner_id", "week", "step_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    learner_id: Mapped[int] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"), index=True)
+    week: Mapped[int] = mapped_column(Integer)
+    step_id: Mapped[str] = mapped_column(String(40))
+    draft: Mapped[str] = mapped_column(Text, default="")  # what's in the editor, or their written answer
+    passed_code: Mapped[str] = mapped_column(Text, default="")  # the version that last passed
+    fails: Mapped[int] = mapped_column(Integer, default=0)  # checks that didn't pass, to find hard steps
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class RecapAttempt(Base):
+    """The three quick questions before a lab."""
+    __tablename__ = "recap_attempts"
+    __table_args__ = (UniqueConstraint("learner_id", "week"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    learner_id: Mapped[int] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"))
+    week: Mapped[int] = mapped_column(Integer)
+    score: Mapped[int] = mapped_column(Integer)  # out of 3, first try
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class HelpMessage(Base):
+    """A question to the "I'm stuck" helper. `for_team` marks ones a person should answer."""
+    __tablename__ = "help_messages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    learner_id: Mapped[int] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"), index=True)
+    week: Mapped[int] = mapped_column(Integer)
+    step_id: Mapped[str] = mapped_column(String(40))
+    question: Mapped[str] = mapped_column(Text)
+    reply: Mapped[str] = mapped_column(Text, default="")
+    trace: Mapped[list] = mapped_column(JSON, default=list)
+    for_team: Mapped[bool] = mapped_column(Boolean, default=False)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class LearnerNote(Base):
+    """A private team note about a learner, for example what they said when a TA reached out."""
+    __tablename__ = "learner_notes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    learner_id: Mapped[int] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"), index=True)
+    author: Mapped[str] = mapped_column(String(120))
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class SessionNote(Base):
+    """The recording and one-page summary of a Saturday session."""
+    __tablename__ = "session_notes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    week: Mapped[int] = mapped_column(Integer, unique=True)
+    recording_url: Mapped[str] = mapped_column(String(500), default="")
+    summary: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class FollowUp(Base):
+    """Three months after the course: is their agent still in use, and what changed for them?"""
+    __tablename__ = "follow_ups"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    learner_id: Mapped[int] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"), unique=True)
+    agent_in_use: Mapped[str] = mapped_column(String(20))  # me | others | no
+    outcome: Mapped[str] = mapped_column(String(20))  # job | freelance | study | business | building | none
+    story: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class SentEmail(Base):
+    """An automatic email a learner has been sent, so each goes out once."""
+    __tablename__ = "sent_emails"
+    __table_args__ = (UniqueConstraint("learner_id", "kind"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    learner_id: Mapped[int] = mapped_column(ForeignKey("learners.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(40))  # nudge-w3, follow-up
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class JobRun(Base):
+    """An automatic job that ran for a given day, so a repeated trigger does nothing."""
+    __tablename__ = "job_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(60), unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

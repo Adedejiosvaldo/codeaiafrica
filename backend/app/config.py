@@ -82,6 +82,15 @@ class Config:
     ai_daily_limit: int = field(default_factory=lambda: env_int("AI_DAILY_LIMIT", 100))
     ai_daily_budget: int = field(default_factory=lambda: env_int("AI_DAILY_BUDGET", 3000))
     ai_max_tokens: int = field(default_factory=lambda: env_int("AI_MAX_TOKENS", 512))
+    # A second provider for chat, used when the first is busy or down (optional).
+    ai_backup_base_url: str | None = field(default_factory=lambda: env("AI_BACKUP_BASE_URL"))
+    ai_backup_api_key: str | None = field(default_factory=lambda: env("AI_BACKUP_API_KEY"))
+    ai_backup_model: str | None = field(default_factory=lambda: env("AI_BACKUP_MODEL"))
+    # The "I'm stuck" helper: its own model (default: the first of AI_MODELS) and questions per learner per day.
+    help_model: str | None = field(default_factory=lambda: env("HELP_MODEL"))
+    help_daily_limit: int = field(default_factory=lambda: env_int("HELP_DAILY_LIMIT", 15))
+    # Shared secret for the scheduled jobs URL (/api/cron/daily). Unset = that URL is turned off.
+    cron_secret: str | None = field(default_factory=lambda: env("CRON_SECRET"))
 
     # Email (SMTP). Unset = emails are turned off and the team shares links by hand.
     smtp_host: str | None = field(default_factory=lambda: env("SMTP_HOST"))
@@ -92,6 +101,10 @@ class Config:
 
     # Error tracking (optional): a Sentry DSN.
     sentry_dsn: str | None = field(default_factory=lambda: env("SENTRY_DSN"))
+
+    @property
+    def ai_backup(self):
+        return bool(self.ai_backup_base_url and self.ai_backup_api_key and self.ai_backup_model)
 
     @property
     def secure_cookies(self):

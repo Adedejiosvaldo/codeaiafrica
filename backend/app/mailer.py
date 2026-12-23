@@ -75,7 +75,8 @@ def application_received(name):
     return ("We've received your Akada Labs application",
             f"Hi {name.split()[0]},\n\nThanks for applying to Akada Labs. We review every application by hand, "
             "and we'll email you and message you on WhatsApp with a decision after applications close.\n\n"
-            "While you wait, try training your first AI in 10 minutes: it's the same idea as week 1." + SIGN_OFF)
+            "The course takes about 2 to 3 hours a week, and it works on a phone until week 9. From week 10, a laptop makes "
+            "things much easier, so start asking around if you don't have one." + SIGN_OFF)
 
 
 def accepted(cfg, name, token, cohort):
@@ -117,3 +118,22 @@ def applications_open(cfg, cohort, close, extra=""):
 
 def announcement(title, body):
     return (f"Akada Labs: {title}", f"{body}" + SIGN_OFF)
+
+
+def nudge(cfg, learner, week, title, behind):
+    first = learner.name.split()[0]
+    lines = [f"Hi {first},\n\nThis week's lab is ready: {title}. The first step takes about 5 minutes, and you can stop and "
+             f"carry on later. Everything you type is saved.\n\n{learner_link(cfg, learner.token)}"]
+    if behind > 1:
+        lines.append(f"You have a few weeks to catch up on, and that's fine. You can start with week {week} today: we'll fill in the parts of "
+                     "your agent that you missed, and you can go back for them later.")
+    lines.append("Stuck, or having a hard week? Reply to this email and tell us. We'd rather know than guess.")
+    return (f"{first}, your week {week} lab is waiting", "\n\n".join(lines) + SIGN_OFF)
+
+
+def follow_up(cfg, learner):
+    first = learner.name.split()[0]
+    return ("Three months later: how is it going?",
+            f"Hi {first},\n\nIt's been about three months since you finished Akada Labs. Are you still using your agent? Did anything change for you?\n\n"
+            f"It's 3 short questions and takes a minute:\n{learner_link(cfg, learner.token)}/follow-up\n\n"
+            "Your answer decides what we keep and what we change for the next group. \"Nothing changed\" helps us too." + SIGN_OFF)

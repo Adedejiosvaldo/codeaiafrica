@@ -62,3 +62,18 @@ def test_old_learners_table_gets_new_nullable_and_unique_columns(tmp_path):
         raise AssertionError("certificate codes must stay unique")
     except sqlite3.IntegrityError:
         pass
+
+
+def test_a_live_database_moves_to_the_new_labs_without_losing_anyone(tmp_path):
+    db = tmp_path / "live.db"
+    assert run(["-m", "alembic", "upgrade", "0001"], db).returncode == 0
+    con = sqlite3.connect(db)
+    cols = {r[1]: r[2] for r in con.execute("pragma table_info(learners)")}
+    assert "theme" not in cols
+    con.execute("insert into learners (id, application_id, name, email, token, created_at) values (1, 1, 'Ada', 'a@x.com', 't', '2026-01-01')")
+    con.commit()
+    con.close()
+    r = run(["-m", "app.cli", "migrate"], db)
+    assert r.returncode == 0, r.stderr
+    assert sqlite3.connect(db).execute("select name, theme, agent_name, group_no from learners").fetchall() == [("Ada", "shop", "", None)]
+    assert run(["-m", "alembic", "downgrade", "0001"], db).returncode == 0

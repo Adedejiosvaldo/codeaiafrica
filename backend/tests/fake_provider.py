@@ -20,6 +20,43 @@ TOOL_ARGS = {
 }
 
 
+# Made-up messages from the week 3 lab (labcontent/themes.py) and the data a good model would find in them
+EXTRACTIONS = [
+    ("2 ankara tote bags. Deliver", {"item": "ankara tote bag", "quantity": 2, "place": "Yaba"}),
+    ("1 adire scarf sent", {"item": "adire scarf", "quantity": 1, "place": "Garki, Abuja"}),
+    ("3 beaded necklaces", {"item": "beaded necklace", "quantity": 3, "place": "Ikeja"}),
+    ("1 leather sandals", {"item": "leather sandals", "quantity": 1, "place": "Bodija Ibadan"}),
+    ("BIO 101 test don move", {"course": "BIO 101", "day": "Thursday", "time": "10am"}),
+    ("CHM 102 practical", {"course": "CHM 102", "day": "Monday", "time": "2pm"}),
+    ("GST 111 lecture", {"course": "GST 111", "day": "Friday", "time": "8am"}),
+    ("PHY 101 tutorial", {"course": "PHY 101", "day": "Wednesday", "time": "4pm"}),
+    ("MAMA CASS", {"shop": "Mama Cass Yaba", "amount": 15500, "date": "2027-03-12"}),
+    ("AIRTIME MTN", {"shop": "MTN", "amount": 2000, "date": "2027-03-13"}),
+    ("BOLT RIDE", {"shop": "Bolt", "amount": 1200, "date": "2027-03-13"}),
+    ("TOLU EXAMPLE", {"shop": "Tolu Example", "amount": 30000, "date": "2027-03-15"}),
+]
+ITEMS = ["ankara tote bag", "leather sandals", "adire scarf", "beaded necklace", "photosynthesis", "cell division",
+         "osmosis", "genetics", "transport", "food", "savings"]
+ACTIONS = {"place_order": {"quantity": 2}, "add_to_plan": {"day": "Monday"}, "set_budget": {"amount": 25000}}
+
+
+def pick_tool(tools, text):
+    """Choose a tool the way a sensible model would, so the labs behave the same in every test run."""
+    names = [t["function"]["name"] for t in tools]
+    item = next((i for i in ITEMS if i in text.lower()), text)
+    for name, extra in ACTIONS.items():
+        if name in names and re.match(r"please (order|add|set)", text.lower()):
+            return name, {"item": item, **extra}
+    if "look_up" in names and item != text:
+        return "look_up", {"item": item}
+    for name in ("search_doc", "find_answer"):
+        if name in names:
+            return name, {"question": text}
+    if "look_up" in names:
+        return "look_up", {"item": text}
+    return names[0], TOOL_ARGS.get(names[0], {})
+
+
 def _vector(text, dims=64):
     vec = [0.0] * dims
     for word in re.findall(r"[a-z0-9]+", text.lower()):
@@ -36,12 +73,15 @@ def chat_reply(body):
     tools = body.get("tools") or []
     tool_results = [m for m in messages if m.get("role") == "tool"]
     if tools and not tool_results:
-        fn = tools[0]["function"]["name"]
+        fn, args = pick_tool(tools, text)
         return {"role": "assistant", "content": None, "tool_calls": [{
             "id": "call_1", "type": "function",
-            "function": {"name": fn, "arguments": json.dumps(TOOL_ARGS.get(fn, {}))}}]}
+            "function": {"name": fn, "arguments": json.dumps(args)}}]}
     if tool_results:
         return {"role": "assistant", "content": f"Based on the tool: {tool_results[-1]['content']}"}
+    for part, data in EXTRACTIONS:
+        if part in text:
+            return {"role": "assistant", "content": "```json\n" + json.dumps(data) + "\n```"}
     if "Acct" in text or body.get("response_format"):
         return {"role": "assistant", "content": "```json\n" + json.dumps(SMS_JSON) + "\n```"}
     system = next((m["content"] for m in messages if m.get("role") == "system"), "")

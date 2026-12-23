@@ -62,12 +62,22 @@ def provider_error(r):
     return HTTPException(502, "The AI service had a problem. Try again in a moment.")
 
 
-def chat(client, cfg, payload):
-    r = _call(client, f"{cfg.ai_base_url.rstrip('/')}/chat/completions", cfg.ai_api_key, payload)
+def _chat_once(client, base_url, key, payload, retries=2):
+    r = _call(client, f"{base_url.rstrip('/')}/chat/completions", key, payload, retries)
     if r.status_code != 200:
         raise provider_error(r)
     data = r.json()
     return data["choices"][0]["message"], data.get("usage") or {}
+
+
+def chat(client, cfg, payload):
+    """Chat through the main provider. If it's busy or down and a backup is set up, use that instead."""
+    try:
+        return _chat_once(client, cfg.ai_base_url, cfg.ai_api_key, payload, retries=1 if cfg.ai_backup else 2)
+    except HTTPException as error:
+        if not cfg.ai_backup or error.status_code == 400:  # a bad request would fail there too
+            raise
+        return _chat_once(client, cfg.ai_backup_base_url, cfg.ai_backup_api_key, {**payload, "model": cfg.ai_backup_model})
 
 
 def embed(client, cfg, texts):

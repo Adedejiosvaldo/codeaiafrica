@@ -1,6 +1,6 @@
 """The AI and chunker proxy for interactive labs. The API key stays on the server."""
 from datetime import datetime, timedelta, timezone
-from typing import Any, Literal
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -58,7 +58,7 @@ def guard_ai(request: Request, learner: Learner, db: Session):
     if calls_today(db, learner.id) >= cfg.ai_daily_limit:
         raise HTTPException(429, f"You've used today's {cfg.ai_daily_limit} AI calls. They reset at midnight (Lagos time). "
                                  "Tip: store replies in variables instead of calling again.")
-    if calls_today(db) >= cfg.ai_daily_budget:
+    if calls_today(db, kinds=("chat", "embed", "help")) >= cfg.ai_daily_budget:
         raise HTTPException(429, "The class has used today's AI budget. It resets at midnight (Lagos time).")
 
 

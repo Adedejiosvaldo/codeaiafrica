@@ -1,129 +1,89 @@
-from .handbook import HANDBOOK
+from .steps import code, explain, gaps, predict
 
 WEEK8 = {
     "week": 8,
-    "title": "Embeddings and search",
-    "intro": "Keyword search only finds the exact words you type. In this lab you'll build search that understands meaning, "
-             "using **embeddings**: lists of numbers that capture what a piece of text is about. You'll search the course "
-             "handbook, split into pieces by a chunking service built by a Nigerian engineer.",
-    "uses_ai": True,
-    "setup": "import math\nfrom akada import embed, chunk, AIError\nHANDBOOK = " + repr(HANDBOOK) + "\n",
+    "title": "When your agent is wrong",
+    "ability": "Has a test score, in English and in Pidgin",
+    "intro": "\"It works when I try it\" isn't good enough. Today you'll write tests for your agent, score it in English and in Pidgin, "
+             "and use the score to make it better. Professionals call these **evals**. There's little new code, so use the time to catch up too.",
+    "share": "I tested <<agent_name>> in English and in Pidgin. The scores were: ",
     "steps": [
-        {
-            "id": "embed",
-            "title": "Turn text into numbers",
-            "body": """An **embedding model** reads text and returns a long list of numbers, called a **vector**. The numbers themselves don't mean much on their own. What matters is that texts with similar meanings get similar lists, even when they use different words.
+        predict("one-try", "Is one good answer enough?",
+                "You ask your agent one question and it gets it right.",
+                "What do you know now?",
+                ["It works", "It worked once, on that question", "It will always get that question right"], 1,
+                "The same question can even get a different answer tomorrow. You need many questions, and a score you can compare.", lesson="Write tests"),
+        gaps("test-cases", "Write your tests",
+             """A test is a question, plus something a correct answer **must contain**. The first four are done: two questions, each in English and in Pidgin.""",
+             "Look up the answers to the first question in the <<doc_name>>, and fill the gaps with the word or number that must appear.",
+             'TESTS = [\n    {"lang": "English", "question": "<<t1>>", "must": "____"},\n    {"lang": "Pidgin", "question": "<<t1_pidgin>>", "must": "____"},\n    {"lang": "English", "question": "<<t2>>", "must": "<<t2_key>>"},\n    {"lang": "Pidgin", "question": "<<t2_pidgin>>", "must": "<<t2_key>>"},\n]\nprint(DOC)\n',
+             ["<<t1_key>>", "<<t1_key>>"],
+             """assert TESTS[0]["must"].replace(",", "").strip().lower() == "<<t1_key>>".lower(), "Read the document again. What must a right answer to the first question contain? Type only that."
+assert TESTS[1]["must"] == TESTS[0]["must"], "Both languages ask the same thing, so they need the same answer." """,
+             "Run it to read the document. Both gaps have the same answer: just the number.",
+             agent="tests", defines=["TESTS"], lesson="Write tests"),
+        gaps("passes", "Mark one answer",
+             """`in` checks whether one text is inside another. Making both lowercase, and removing commas, stops "1,500" and "1500" from looking different.""",
+             "Fill the gaps in `passes`.",
+             'def passes(answer, must):\n    answer = (answer or "").lower().replace(",", "")\n    return must.____() ____ answer\n\nprint(passes("It costs 1,500 naira", "1500"))\nprint(passes("I am not sure", "1500"))\n',
+             ["lower", "in"],
+             """assert passes("It costs 1,500 naira", "1500") is True, "1,500 and 1500 are the same answer."
+assert passes("In the CHLOROPLASTS", "Chloroplast") is True, "Capital letters shouldn't matter."
+assert passes("I am not sure", "1500") is False and passes(None, "x") is False, "A wrong or empty answer should fail." """,
+             "The first gap makes text lowercase. The second asks: is this inside that?",
+             agent="passes", defines=["passes"], lesson="Write tests"),
+        gaps("score", "Score every test",
+             """This runs your agent on every test and counts the passes for each language.
 
-```python
-v = embed("I love jollof rice")
-print(len(v))     # often hundreds of numbers
-print(v[:5])      # the first five
-```
+`scores.setdefault(lang, [])` means: if this language isn't here yet, start it with an empty list.""",
+             "Fill the gaps in `score_agent`.",
+             'def score_agent(agent, tests):\n    scores = {}\n    for t in ____:\n        ok = passes(____(t["question"]), t["must"])\n        scores.setdefault(t["lang"], []).append(ok)\n        print("PASS" if ok else "FAIL", t["lang"], "-", t["question"])\n    return {lang: f"{sum(r)}/{len(r)}" for lang, r in scores.items()}\n',
+             ["tests", "agent"],
+             """import contextlib as _c, io as _io
+_t = [{"lang": "English", "question": "a", "must": "yes"}, {"lang": "Pidgin", "question": "b", "must": "yes"}]
+with _c.redirect_stdout(_io.StringIO()):
+    _s = score_agent(lambda q: "yes" if q == "a" else "no", _t)
+assert _s == {"English": "1/1", "Pidgin": "0/1"}, f"Expected English 1/1 and Pidgin 0/1, but got {_s}." """,
+             "Loop over the tests you were given. Call the agent you were given.",
+             agent="score_agent", defines=["score_agent"], lesson="Score it"),
+        code("baseline", "Your first real score",
+             "Before you change anything, write down where you started. That's your **baseline**. This uses several AI calls, so run it once and read it well.",
+             "Score `run_agent` on `TESTS`, and save the result in `before`.",
+             'before = \nprint(before)\n',
+             """assert isinstance(before, dict) and set(before) == {"English", "Pidgin"}, "before should hold score_agent(run_agent, TESTS)." """,
+             "before = score_agent(run_agent, TESTS)", 'before = score_agent(run_agent, TESTS)\nprint(before)\n', lesson="Score it"),
+        predict("read-failures", "What the failures tell you",
+                "Your agent passes in English but fails the same question in Pidgin. The log shows it searched for the right thing and found the right piece.",
+                "What's the most likely problem?",
+                ["The document is wrong", "The search is broken", "The model found the facts but answered badly, so work on the instructions"], 2,
+                "If the right piece was found, the search did its job. Look at how the model was told to answer.", lesson="Make it better"),
+        gaps("improve", "Change one thing",
+             """Change **one** thing at a time, or you won't know what helped. Start with the instructions.
 
-`embed` also accepts a list of texts and returns one vector for each, in a single call. That's much cheaper than calling it once per text.""",
-            "task": "Embed the sentence \"The bus to Yaba is late again\". Store the vector in `v` and print how many numbers it has.",
-            "starter": "v = \nprint(len(v), v[:5])\n",
-            "check": """assert isinstance(v, list) and len(v) > 8, "v should be the list of numbers that embed(...) returns."
-assert all(isinstance(x, (int, float)) for x in v), "Every item in v should be a number." """,
-            "hint": "v = embed(\"The bus to Yaba is late again\")",
-            "solution": "v = embed(\"The bus to Yaba is late again\")\nprint(len(v), v[:5])\n",
-        },
-        {
-            "id": "cosine",
-            "title": "Measure similarity by hand",
-            "body": """How do you tell if two vectors are "close"? The standard measure is **cosine similarity**. It looks at the angle between them: 1 means pointing the same way (same meaning), 0 means unrelated.
-
-The formula has three parts:
-
-- the **dot product**: multiply matching numbers and add them up, `sum(x * y for x, y in zip(a, b))`
-- the **length** of each vector: `math.sqrt(sum(x * x for x in a))`
-- cosine = dot product ÷ (length of a × length of b)
-
-```python
-a, b = [1, 2], [2, 4]
-# dot = 1*2 + 2*4 = 10; lengths = 2.236 and 4.472; cosine = 10 / 10 = 1.0
-```
-
-Libraries do this for you, but writing it once means you'll never wonder what it does.""",
-            "task": "Write `cosine(a, b)` for two lists of numbers, using the formula above. The check tests it on vectors you can't see.",
-            "starter": "def cosine(a, b):\n    pass\n\nprint(cosine([1, 2], [2, 4]))   # should be 1.0\n",
-            "check": """tests = [([1, 2], [2, 4], 1.0), ([1, 0], [0, 1], 0.0), ([1, 0], [-1, 0], -1.0), ([3, 4, 0], [4, 3, 0], 0.96)]
-for a, b, want in tests:
-    got = cosine(a, b)
-    assert got is not None, "cosine doesn't return anything yet."
-    assert abs(got - want) < 1e-6, f"cosine({a}, {b}) gave {got}, but should be {want}." """,
-            "hint": "def cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))",
-            "solution": "def cosine(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    length_a = math.sqrt(sum(x * x for x in a))\n    length_b = math.sqrt(sum(y * y for y in b))\n    return dot / (length_a * length_b)\n\nprint(cosine([1, 2], [2, 4]))\n",
-        },
-        {
-            "id": "similar",
-            "title": "Which sentences mean the same?",
-            "body": """Now put the two together. Embed several sentences in **one** call, then compare the first sentence with each of the others:
-
-```python
-vectors = embed(sentences)          # one vector per sentence
-scores = [cosine(vectors[0], v) for v in vectors]
-```
-
-The highest score (apart from comparing the sentence with itself, which is always 1) is its closest match in meaning.""",
-            "task": "Embed all the `sentences` in one call. Find the index of the sentence most similar to `sentences[0]`, not counting itself, and store it in `best`.",
-            "starter": "sentences = [\n    \"NEPA took the light since morning.\",\n    \"The Super Eagles won the match.\",\n    \"There has been no electricity all day.\",\n    \"Rice is more expensive this month.\",\n    \"My phone battery is almost flat.\",\n]\n\nvectors = \nbest = \n\nprint(sentences[0], '->', sentences[best])\n",
-            "check": """assert isinstance(vectors, list) and len(vectors) == len(sentences), "vectors should hold one embedding per sentence: embed(sentences)."
-assert __code__.count('embed(') == 1, "Embed all the sentences in a single embed(...) call."
-scores = [cosine(vectors[0], v) for v in vectors]
-want = max(range(1, len(sentences)), key=lambda i: scores[i])
-assert best == want, "best should be the index (from 1 to 4) with the highest cosine score against vectors[0]." """,
-            "hint": "vectors = embed(sentences)\nscores = [cosine(vectors[0], v) for v in vectors]\nbest = max(range(1, len(sentences)), key=lambda i: scores[i])",
-            "solution": "sentences = [\n    \"NEPA took the light since morning.\",\n    \"The Super Eagles won the match.\",\n    \"There has been no electricity all day.\",\n    \"Rice is more expensive this month.\",\n    \"My phone battery is almost flat.\",\n]\n\nvectors = embed(sentences)\nscores = [cosine(vectors[0], v) for v in vectors]\nbest = max(range(1, len(sentences)), key=lambda i: scores[i])\n\nprint(sentences[0], '->', sentences[best])\n",
-        },
-        {
-            "id": "chunk",
-            "title": "Split a document into chunks",
-            "body": """To search a document, first split it into **chunks**: pieces small enough that each one is about one thing. Embedding a whole document at once would blur everything together.
-
-`HANDBOOK` holds the course handbook. `chunk` sends it to the **RAG Document Chunker**, an open-source Go service built by Adedeji Osvaldo, a Nigerian software engineer ([github.com/Adedejiosvaldo/rag-chunker](https://github.com/Adedejiosvaldo/rag-chunker)):
-
-```python
-pieces = chunk(HANDBOOK, size=400, overlap=40)
-```
-
-- `size`: the longest a chunk can be, in characters
-- `overlap`: characters repeated at the start of the next chunk, so an idea cut at a boundary still appears whole somewhere
-- by default it splits **recursively**: on paragraphs first, then lines, then sentences, then words, so chunks break at natural places""",
-            "task": "Chunk `HANDBOOK` with `size=400` and `overlap=40`. Store the list in `chunks`, then print how many there are and the first one.",
-            "starter": "chunks = \n\nprint(len(chunks), 'chunks')\nprint(chunks[0])\n",
-            "check": """assert isinstance(chunks, list) and len(chunks) >= 4, "chunks should be the list that chunk(HANDBOOK, size=400, overlap=40) returns."
-assert all(isinstance(c, str) and c.strip() for c in chunks), "Every chunk should be a piece of text."
-assert max(len(c) for c in chunks) <= 480, "Use size=400 so chunks stay small." """,
-            "hint": "chunks = chunk(HANDBOOK, size=400, overlap=40)",
-            "solution": "chunks = chunk(HANDBOOK, size=400, overlap=40)\n\nprint(len(chunks), 'chunks')\nprint(chunks[0])\n",
-        },
-        {
-            "id": "search",
-            "title": "Search by meaning",
-            "body": """Now build a search engine in three steps:
-
-1. Embed every chunk once and keep the vectors. (Do this once, outside the search function: it's the expensive part.)
-2. When a question comes in, embed the question.
-3. Score every chunk against the question with `cosine`, and return the best ones.
-
-```python
-ranked = sorted(range(len(chunks)), key=lambda i: scores[i], reverse=True)
-```
-
-`sorted(..., reverse=True)` puts the highest scores first. This is exactly how the search box in many apps works.""",
-            "task": "Embed all `chunks` into `chunk_vectors`. Then write `search(question, k=3)` that returns the `k` most similar chunks (the text), best first.",
-            "starter": "chunk_vectors = \n\ndef search(question, k=3):\n    # embed the question, score every chunk, return the top k chunk texts\n    pass\n\nfor result in search(\"When are the live classes?\") or []:\n    print('-', result[:120])\n",
-            "check": """assert isinstance(chunk_vectors, list) and len(chunk_vectors) == len(chunks), "chunk_vectors should hold one embedding per chunk: embed(chunks)."
-q = "How many labs do I need for a certificate?"
-results = search(q, k=2)
-assert isinstance(results, list) and len(results) == 2, "search(question, k) should return a list of k chunk texts."
-qv = embed(q)
-scores = [cosine(qv, v) for v in chunk_vectors]
-order = sorted(range(len(chunks)), key=lambda i: scores[i], reverse=True)
-assert results == [chunks[i] for i in order[:2]], "Return the chunks with the highest cosine scores, best first." """,
-            "hint": "def search(question, k=3):\n    qv = embed(question)\n    scores = [cosine(qv, v) for v in chunk_vectors]\n    ranked = sorted(range(len(chunks)), key=lambda i: scores[i], reverse=True)\n    return [chunks[i] for i in ranked[:k]]",
-            "solution": "chunk_vectors = embed(chunks)\n\ndef search(question, k=3):\n    qv = embed(question)\n    scores = [cosine(qv, v) for v in chunk_vectors]\n    ranked = sorted(range(len(chunks)), key=lambda i: scores[i], reverse=True)\n    return [chunks[i] for i in ranked[:k]]\n\nfor result in search(\"When are the live classes?\") or []:\n    print('-', result[:120])\n",
-        },
+`BASE_PERSONA` is the personality you wrote in week 1. This adds to it.""",
+             "Write one clear instruction that would help your agent with questions in Pidgin and other languages.",
+             'EXTRA = " ____"\nPERSONA = BASE_PERSONA + EXTRA\nprint(PERSONA)\n',
+             ["If a question is in Pidgin or another language, work out what it means in English before you use a tool, then reply in the same language and include exact numbers."],
+             """assert len(EXTRA.strip()) >= 25 and "____" not in EXTRA, "Write a full instruction, not just a word or two." """,
+             "For example: tell it to work out the meaning in English before using a tool, then reply in the language it was asked in.",
+             agent="improve", defines=["PERSONA"], lesson="Make it better"),
+        code("again", "Did it help?",
+             "Same tests, new instructions. If the score didn't move, that's a real result too. Go back, change your instruction and try again.",
+             "Score your agent again, save it in `after`, and compare it with `before`.",
+             'after = \nprint("before:", before)\nprint("after: ", after)\n',
+             """assert isinstance(after, dict) and set(after) == {"English", "Pidgin"}, "after should hold score_agent(run_agent, TESTS)." """,
+             "after = score_agent(run_agent, TESTS)", 'after = score_agent(run_agent, TESTS)\nprint("before:", before)\nprint("after: ", after)\n', lesson="Make it better"),
+        explain("why", "Who does it work for?",
+                "A tool that only works well in one language works well for only some people.",
+                "What was the difference between your two scores? If this were a real product, would you launch it today? Why?", lesson="Make it better"),
+        code("own-tests", "Write a test that fails",
+             "The most useful test is one your agent can't pass yet. Swap agents with someone in your group and find one.",
+             "Add at least 2 of your own tests to `MY_TESTS`, in the same shape as `TESTS`, then score them.",
+             'MY_TESTS = [\n\n]\nprint(score_agent(run_agent, MY_TESTS))\n',
+             """assert isinstance(MY_TESTS, list) and len(MY_TESTS) >= 2, "Add at least 2 tests."
+assert all({"lang", "question", "must"} <= set(t) for t in MY_TESTS), "Each test needs lang, question and must." """,
+             '    {"lang": "English", "question": "...", "must": "..."},',
+             'MY_TESTS = [\n    {"lang": "English", "question": "<<doc_question>>", "must": "<<doc_key>>"},\n    {"lang": "English", "question": "<<question>>", "must": "<<value>>"},\n]\nprint(score_agent(run_agent, MY_TESTS))\n',
+             stretch=True, lesson="Go deeper"),
     ],
 }

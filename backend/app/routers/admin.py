@@ -12,12 +12,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from .. import course, scoring
-from ..models import AdminUser, AIUsage, Application, AuditLog, Learner, QuizAttempt, Settings, Submission, WaitlistEntry, now
+from .. import course, progress, scoring
+from ..models import AdminUser, AIUsage, Application, AuditLog, Learner, QuizAttempt, Settings, WaitlistEntry, now
 from ..schemas import ApplicationPatch, LoginIn, SelectionIn, SettingsIn
 from ..ratelimit import limit
 from ..security import COOKIE, audit, get_db, hash_password, make_session, require_admin, require_full_admin, verify_password
 
+AI_KINDS = ("chat", "embed", "help")
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 auth = APIRouter(prefix="/api/admin", tags=["admin"])  # routes that don't need a session
 
@@ -147,7 +148,7 @@ def app_out(a, full=False):
 
 
 def has_activity(learner):
-    return bool(learner and (learner.submissions or learner.quiz_attempts))
+    return bool(learner and (learner.submissions or learner.quiz_attempts or learner.lab_steps or learner.lab_code))
 
 
 def set_status(db, app, status):
@@ -340,13 +341,11 @@ def learner_out(l, s):
             "weeks_done": weeks, "labs_done": len(weeks), "labs_required": s.labs_required,
             "pre_score": quiz.get("pre"), "post_score": quiz.get("post"),
             "capstone": l.capstone.title if l.capstone else None, "attended": len(l.attendance),
-            "last_activity": max((sub.created_at for sub in l.submissions), default=None)}
+            "last_activity": progress.last_active(l), "group_no": l.group_no, "agent_name": l.agent_name}
 
 
 def all_learners(db):
-    return db.scalars(select(Learner).order_by(Learner.name).options(
-        selectinload(Learner.submissions), selectinload(Learner.quiz_attempts),
-        selectinload(Learner.application), selectinload(Learner.capstone), selectinload(Learner.attendance))).all()
+    return progress.load_learners(db)
 
 
 @router.get("/learners")
@@ -465,10 +464,10 @@ def ai_usage(request: Request, admin: AdminUser = Depends(require_admin), db: Se
     cfg = request.app.state.config
     day = today()
     rows = db.execute(select(AIUsage.day, func.count(AIUsage.id), func.sum(AIUsage.tokens_in), func.sum(AIUsage.tokens_out))
-                      .where(AIUsage.kind.in_(("chat", "embed"))).group_by(AIUsage.day).order_by(AIUsage.day.desc()).limit(14)).all()
+                      .where(AIUsage.kind.in_(AI_KINDS)).group_by(AIUsage.day).order_by(AIUsage.day.desc()).limit(14)).all()
     per_day = [{"day": d, "calls": n, "tokens": (ti or 0) + (to or 0)} for d, n, ti, to in reversed(rows)]
     learners = db.execute(select(Learner.name, func.count(AIUsage.id)).join(AIUsage, AIUsage.learner_id == Learner.id)
-                          .where(AIUsage.day == day, AIUsage.kind.in_(("chat", "embed")))
+                          .where(AIUsage.day == day, AIUsage.kind.in_(AI_KINDS))
                           .group_by(Learner.id).order_by(func.count(AIUsage.id).desc()).limit(50)).all()
     errors = db.scalar(select(func.count(AIUsage.id)).where(AIUsage.day == day, AIUsage.ok.is_(False))) or 0
     chunks = db.scalar(select(func.count(AIUsage.id)).where(AIUsage.day == day, AIUsage.kind == "chunk")) or 0
@@ -477,7 +476,7 @@ def ai_usage(request: Request, admin: AdminUser = Depends(require_admin), db: Se
         "today": {"day": day, "calls": today_row["calls"], "tokens": today_row["tokens"], "errors": errors, "chunks": chunks},
         "limits": {"per_learner": cfg.ai_daily_limit, "budget": cfg.ai_daily_budget, "max_tokens": cfg.ai_max_tokens},
         "configured": {"chat": bool(cfg.ai_api_key), "embeddings": bool(cfg.embed_base_url and cfg.embed_model),
-                       "chunker": bool(cfg.chunker_url)},
+                       "chunker": bool(cfg.chunker_url), "backup": cfg.ai_backup},
         "models": cfg.ai_models, "per_day": per_day,
         "learners": [{"name": n, "calls": c} for n, c in learners],
     }

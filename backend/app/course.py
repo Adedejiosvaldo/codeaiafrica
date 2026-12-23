@@ -94,6 +94,88 @@ QUIZ = [
 ]
 POINTS_PER_QUESTION = 5
 
+# Three quick questions from earlier weeks, asked before each lab from week 2: (question, options, right, why)
+RECAPS = {
+    2: [
+        ("How does a language model write a reply?", ["It searches a database", "It predicts the next piece of text, again and again", "It copies a website"], 1, "It keeps guessing the next small piece until the reply is finished."),
+        ("What is a system prompt for?", ["Restarting the model", "Saving the chat", "Telling the model who to be and how to answer"], 2, "It's the hidden instructions at the start of a chat."),
+        ("What does `return` do in a function?", ["Hands a value back", "Prints it on the screen", "Starts again"], 0, "Return gives the value back to whoever used the function."),
+    ],
+    3: [
+        ("Why does a chat get more expensive as it grows?", ["The model gets tired", "The whole conversation is sent every time", "Long words cost more"], 1, "The model remembers nothing, so your code resends everything."),
+        ("What does `.append(...)` do to a list?", ["Adds to the end", "Empties it", "Sorts it"], 0, "It adds one item to the end."),
+        ("Why keep message 0 when trimming?", ["It's the newest", "It's the shortest", "It holds the agent's personality"], 2, "Message 0 is the system prompt."),
+    ],
+    4: [
+        ("What does `order[\"price\"]` do?", ["Sets the price", "Reads the value stored under price", "Deletes the price"], 1, "Square brackets with a key read that key's value."),
+        ("Which temperature suits pulling out facts?", ["0", "1", "2"], 0, "You want the same careful answer every time."),
+        ("What is `try` / `except` for?", ["Making code faster", "Asking the user again", "Carrying on when something fails"], 2, "If the risky part fails, Python runs the except part."),
+    ],
+    5: [
+        ("Who runs a tool?", ["The model", "Your code", "The internet"], 1, "The model only asks. Your code decides and runs it."),
+        ("How does the model know what a tool does?", ["It reads your code", "It guesses from the name only", "It reads the description you wrote"], 2, "Name, description and inputs are all it sees."),
+        ("When does the agent loop end?", ["When the model answers without asking for a tool", "After one tool", "When the page closes"], 0, "No tool call means it's ready to answer."),
+    ],
+    6: [
+        ("Why does an agent need a step limit?", ["To make answers longer", "So it can't loop forever and spend all your calls", "To hide mistakes"], 1, "Nothing else would stop it."),
+        ("Where should \"ask before acting\" be enforced?", ["In your code", "Only in the prompt", "Nowhere"], 0, "A model can ignore a prompt, but not your code."),
+        ("What is the harness?", ["The model's memory", "A type of tool", "All the code around the model"], 2, "Loop, tools, memory, limits, approval and logs."),
+    ],
+    7: [
+        ("What is an embedding?", ["A picture", "A list of numbers that represents meaning", "A password"], 1, "Similar meanings get similar lists."),
+        ("A similarity score near 1 means…", ["Very similar meanings", "Nothing in common", "An error"], 0, "Near 1 is very close, near 0 is unrelated."),
+        ("How often should you embed an FAQ that doesn't change?", ["For every question", "Every hour", "Once"], 2, "Its numbers don't change either."),
+    ],
+    8: [
+        ("Why split a document into pieces?", ["So you only send the parts that matter", "To hide it", "Models can't read documents"], 0, "It's cheaper, and easier for the model."),
+        ("What should a good document answer include?", ["As many words as possible", "Its source", "The whole document"], 1, "A source lets someone check it."),
+        ("Right piece found, wrong answer given. What do you fix?", ["The search", "The document", "How the model was told to answer"], 2, "The search did its job."),
+    ],
+    9: [
+        ("Why write down a score before changing anything?", ["So you can tell if the change helped", "To impress people", "It makes the agent faster"], 0, "That's your baseline."),
+        ("How many things should you change at a time?", ["As many as you can", "One", "Three"], 1, "Otherwise you won't know which one helped."),
+        ("Your agent does worse in Pidgin. What next?", ["Only accept English", "Ignore it", "Test it in Pidgin, improve it and test again"], 2, "Measure the gap, then close it."),
+    ],
+}
+
+# What to do in the weeks without a lab. Shown on the week page as short sections.
+GUIDES = {
+    10: [
+        ("Get your agent", "On your **My agent** page, press **Download my agent**. You get your own code in a folder, with everything it needs to run on your own key. Unzip it and open `agent.py`: you wrote this."),
+        ("Get a free key", "Create an account with an AI provider that has a free plan, and make an API key. We'll do this together on Saturday, because the pages change often.\n\nCopy the key once, and keep it somewhere private. Never paste it into your code, a chat or a screenshot."),
+        ("Build one thing at a time", "- Change the data in `data.py` to your own, using made-up details for people\n- Change one tool, run it, and only then move to the next\n- Keep the three things from your week 9 plan. Everything else can wait"),
+        ("Run your tests", "Write 10 questions with the words a right answer must contain: 5 in English and 5 in another language your users speak. Run them after every change, and write down the score."),
+        ("Ask for a review", "Swap with someone in your group. Ask them to try for 5 minutes and tell you where it confused them. Then submit your link below, even if it isn't finished."),
+        ("On a phone?", "You can do this week on a phone with a free online editor, but it's much easier on a laptop. Ask your group or your TA about borrowing one for an afternoon, or use a cyber café. Your code is saved in your account, so you can download it from anywhere. Log out when you finish."),
+    ],
+    11: [
+        ("Choose where it lives", "- **Hugging Face Spaces** gives you a web page anyone can open. Use `app.py`\n- **Telegram** gives you a bot people can message. Use `telegram_bot.py`\n\nIf you're not sure, start with the web page."),
+        ("Put it online", "- Create a new Space and choose Gradio\n- Upload every file from your folder\n- Open the Space's settings and add your secrets: `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL`\n- Wait for it to build, then try it"),
+        ("Safety check before you share", "Do not share the link until every line is true:\n\n- My key is a secret. It isn't in any file\n- I set a daily limit, so strangers can't use up my calls\n- Risky tools always need approval, and are off in public\n- There are no real names, phone numbers or account details in my data\n- It says that it's an AI and can be wrong\n- I sent it 5 rude or tricky messages, and it stayed polite and on topic"),
+        ("Test it as a stranger", "Open the link in a private window, or on someone else's phone. If it asks you to log in, other people can't use it yet. Then submit the link below."),
+    ],
+    12: [
+        ("Plan 3 minutes", "- **30 seconds:** who has this problem, and what it costs them\n- **90 seconds:** show it working, live, with one real question\n- **30 seconds:** show it saying \"I don't know\", or asking for approval\n- **30 seconds:** what you learned, and what comes next"),
+        ("Have a backup", "Record your screen the day before. If your internet or the AI service fails, play the recording and carry on talking."),
+        ("Explain your agent", "Your certificate needs one more thing: a 2-minute explanation of how your agent works, live or recorded. Say what happens from the moment someone sends a message until they get a reply, and name one thing you'd improve. Add a link to a recording on your **Certificate** page, or do it live with a TA."),
+        ("Practise with your group", "Do it twice, out loud, with a timer. Ask your group one question: what was unclear?"),
+    ],
+}
+
+
+def public_recap(week):
+    return [{"id": i, "text": q, "options": opts} for i, (q, opts, _, _) in enumerate(RECAPS.get(week, []))]
+
+
+def grade_recap(week, answers):
+    results = [{"right": given == right, "answer": right, "why": why}
+               for (_, _, right, why), given in zip(RECAPS[week], answers)]
+    return sum(r["right"] for r in results), results
+
+
+def guide(week):
+    return [{"title": t, "body": b} for t, b in GUIDES.get(week, [])]
+
 CONFIDENCE = [
     "I can explain how an AI model reads and writes text",
     "I can write Python that calls an AI model",

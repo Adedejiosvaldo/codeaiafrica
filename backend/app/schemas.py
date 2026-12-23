@@ -101,6 +101,10 @@ class SettingsIn(BaseModel):
     session_link: str = Field("", max_length=500)
     session_time: str = Field("", max_length=40)
     certificates_open: bool = False
+    explanation_required: bool = True
+    block_paste: bool = True
+    nudges_on: bool = True
+    community_link: str = Field("", max_length=500)
 
 
 class SelectionIn(BaseModel):
