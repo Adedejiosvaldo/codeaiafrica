@@ -14,7 +14,7 @@ down_revision: Union[str, Sequence[str], None] = '0002'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
-FEE_USE = "The money goes towards data and prizes for learners who finish."
+FEE_USE = "The money helps pay for the AI you use in the labs, and for running the course."
 EMPTY = sa.text("''")
 # Server defaults fill in rows that already exist, so nobody already on the course owes anything
 COLUMNS = {
