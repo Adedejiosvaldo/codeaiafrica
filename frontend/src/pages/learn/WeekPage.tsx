@@ -72,10 +72,10 @@ export default function WeekPage() {
               <Markdown text={g.body} className="mt-3 text-[16px] text-ink-soft" />
             </Card>
           ))}
-          {(week.recording_url || week.summary) && (
+          {(week.recording_url || week.session_summary) && (
             <Card className="p-5 sm:p-6">
               <h2 className="text-lg font-medium tracking-[-0.01em]">Saturday's session</h2>
-              {week.summary && <Markdown text={week.summary} className="mt-3 text-[16px] text-ink-soft" />}
+              {week.session_summary && <Markdown text={week.session_summary} className="mt-3 text-[16px] text-ink-soft" />}
               {week.recording_url && <AButton href={week.recording_url} target="_blank" rel="noopener noreferrer" variant="secondary" className="mt-4"><Video className="h-4 w-4" aria-hidden /> Watch the recording</AButton>}
             </Card>
           )}

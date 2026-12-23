@@ -72,8 +72,8 @@ export default function LearnerPage() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 xl:grid-cols-[1.6fr_1fr] xl:items-start">
-        <div className="space-y-4">
+      <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr] xl:items-start">
+        <div className="min-w-0 space-y-4">
           <Card className="overflow-hidden">
             <h2 className="px-5 pt-5 text-lg font-bold">Weeks</h2>
             <ul className="mt-2 divide-y divide-line">
@@ -122,7 +122,7 @@ export default function LearnerPage() {
           )}
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card className="p-5">
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
               {facts.map(([k, v]) => <div key={k}><dt className="text-sm text-ink-soft">{k}</dt><dd className="font-medium">{v}</dd></div>)}

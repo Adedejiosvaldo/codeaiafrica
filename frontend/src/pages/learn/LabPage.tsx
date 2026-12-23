@@ -118,7 +118,7 @@ function LabWorkspace({ lab, token, reload }: { lab: Lab; token: string; reload:
   };
   const next = index + 1 < lab.steps.length && unlocked(index + 1) ? index + 1 : null;
   // Once a step passes, its main button moves you on, until you change something
-  const settled = isPassed && lines.some((l) => l.kind === "pass");
+  const settled = isPassed && (step.kind === "predict" || code === passedCode.current[step.id]);
 
   useEffect(() => { setHintOpen(false); setLines([]); setTyping(false); }, [index]);
   const goTo = (i: number) => { if (i >= 0 && i < lab.steps.length && unlocked(i)) setIndex(i); };

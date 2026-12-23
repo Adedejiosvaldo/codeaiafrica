@@ -38,7 +38,8 @@ def test_todos_appear_and_clear(client, admin, tokens):
     admin.put("/api/admin/sessions/2", json={"recording_url": "https://youtu.be/x", "summary": "Tokens and memory."})
     assert not {"groups", "attendance", "recording"} & set(keys())
     week2 = client.get(f"/api/learner/{tokens['Ada']}").json()["weeks"][1]
-    assert week2["recording_url"] == "https://youtu.be/x" and week2["summary"] == "Tokens and memory."
+    assert week2["recording_url"] == "https://youtu.be/x" and week2["session_summary"] == "Tokens and memory."
+    assert week2["summary"].startswith("A chat that remembers")  # the week's own description is still there
 
 
 def test_at_risk_list(client, admin, tokens):

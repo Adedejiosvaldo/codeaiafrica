@@ -29,6 +29,7 @@ export default defineConfig({
     { name: "flows", testMatch: "flows.spec.ts", use: { ...devices["Desktop Chrome"] } },
     // Every step of every lab, once an applicant has become a learner
     { name: "labs", testMatch: "labs.spec.ts", dependencies: ["flows"], use: { ...devices["Desktop Chrome"] } },
+    { name: "after", testMatch: "after.spec.ts", dependencies: ["labs"], use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: [
     {

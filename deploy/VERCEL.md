@@ -27,4 +27,16 @@ DATABASE_URL="sqlite:///$akada_dev_dir/akada.db" \
 
 Open `http://localhost:3000/try` directly to check the React Router fallback. Request `/api/health` on the same origin and look for both `"database":"ok"` and `"chunker":"ok"`. The health check exercises the private binding. Browser labs are served under `/learn/:token/lab/:week`, and their Python assets under `/pyodide/`.
 
-The legacy JupyterLite notebooks in `lab/` are built by the GitHub Pages and VPS workflows. The Gradio starter in `ship-it/` is for a learner's Hugging Face Space.
+## Send the daily emails
+
+Reminders, the Friday summary and the 3-month survey go out when something calls `/api/cron/daily` once a day.
+
+1. Set `CRON_SECRET` to a long random string in the Vercel project's Production environment.
+2. In GitHub, open the repository's Settings, Secrets and variables, Actions, and add `CRON_SECRET` (the same value) and `SITE_URL` (your site's address).
+3. The "Daily emails" workflow then calls it every morning. Run it once by hand from the Actions tab to check.
+
+GitHub only runs schedules from the default branch, and pauses them if a public repository has no activity for 60 days.
+
+## Know the limit
+
+Request limits (for example, sign-in attempts) are counted separately in each running copy of the API, so on Vercel they are looser than on one server. The daily AI limits and budget are counted in the database, so they are exact.

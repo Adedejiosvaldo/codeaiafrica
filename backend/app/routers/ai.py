@@ -69,6 +69,12 @@ def record(db, learner, kind, model="", usage=None, ok=True):
     db.commit()
 
 
+def let_go(db):
+    """Give the database connection back before a slow call to another service. There are only a few connections, so a
+    class waiting on AI replies would otherwise stop everyone else from saving."""
+    db.commit()
+
+
 def cache_key(kind, payload):
     return hashlib.sha256(f"{kind}|{json.dumps(payload, sort_keys=True)}".encode()).hexdigest()
 
@@ -124,6 +130,7 @@ def chat(body: ChatIn, request: Request, learner: Learner = Depends(get_learner)
     if hit:
         return {**hit, "cached": True, "remaining": remaining(request, db, learner)}
     guard_ai(request, learner, db)
+    let_go(db)
     try:
         message, use = services.chat(request.app.state.http, cfg, payload)
     except HTTPException:
@@ -149,6 +156,7 @@ def embed(body: EmbedIn, request: Request, learner: Learner = Depends(get_learne
     if hit:
         return {**hit, "cached": True, "remaining": remaining(request, db, learner)}
     guard_ai(request, learner, db)
+    let_go(db)
     try:
         vectors, use = services.embed(request.app.state.http, cfg, body.texts)
     except HTTPException:
@@ -175,6 +183,7 @@ def chunk(body: ChunkIn, request: Request, learner: Learner = Depends(get_learne
     payload = {"text": body.text, "chunk_size": body.chunk_size, "overlap": overlap, "recursive": body.recursive}
     if body.separator:
         payload["separator"] = body.separator
+    let_go(db)
     chunks = services.chunk(request.app.state.http, cfg, payload)
     record(db, learner, "chunk")
     return {"chunks": chunks, "count": len(chunks), "note": note}

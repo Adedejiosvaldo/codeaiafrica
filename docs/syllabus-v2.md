@@ -1,6 +1,7 @@
-# Syllabus v2: build AI agents (draft)
+# Syllabus v2: build AI agents
 
-Replaces the weeks in `backend/app/course.py` once agreed. The calendar stays 12 weeks with a live Saturday
+The thinking behind the course. It has since been built: `backend/app/course.py` has the weeks as learners see them, and
+[`agent-design.md`](agent-design.md) has the code they write. Where this page differs, those are right. The calendar stays 12 weeks with a live Saturday
 session, so dates, the certificate rule (9 of 12) and demo day don't change.
 
 ## What changes and why

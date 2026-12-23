@@ -9,7 +9,7 @@ from ..models import AdminUser, HelpMessage, Learner, now
 from ..progress import LAGOS, aware
 from ..ratelimit import limit
 from ..security import audit, get_db, require_admin
-from .ai import calls_today, record, today
+from .ai import calls_today, record, today, let_go
 from .learner import get_learner, get_step
 
 learner_router = APIRouter(prefix="/api/learner", tags=["help"])
@@ -56,6 +56,7 @@ def ask_for_help(body: HelpIn, request: Request, learner: Learner = Depends(get_
             raise HTTPException(429, "The class has used today's AI budget. Ask your group, or send your question to the team.")
         before = sum(1 for m in learner.help_messages if m.week == body.week and m.step_id == body.step_id and m.trace)
         model = cfg.help_model or cfg.ai_models[0]
+        let_go(db)
         reply, trace = helper.answer(request.app.state.http, cfg, step, body.week, body.question.strip(), body.code, body.error, before,
                                      on_call=lambda usage, ok: record(db, learner, "help", model, usage, ok))
     m = HelpMessage(learner_id=learner.id, week=body.week, step_id=body.step_id, question=body.question.strip(),

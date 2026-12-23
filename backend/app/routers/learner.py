@@ -81,7 +81,7 @@ def dashboard(learner: Learner = Depends(get_learner), db: Session = Depends(get
                       "submitted_at": sub.created_at if sub else None, "interactive": w["week"] in labs.LABS,
                       "guide": course.guide(w["week"]), "recap_score": recaps.get(w["week"]),
                       "recording_url": notes[w["week"]].recording_url if w["week"] in notes else "",
-                      "summary": notes[w["week"]].summary if w["week"] in notes else "",
+                      "session_summary": notes[w["week"]].summary if w["week"] in notes else "",
                       "reflection": ({"text": reflections[w["week"]].text, "feedback": reflections[w["week"]].feedback,
                                       "feedback_by": reflections[w["week"]].feedback_by, "feedback_at": reflections[w["week"]].feedback_at}
                                      if w["week"] in reflections else None)})

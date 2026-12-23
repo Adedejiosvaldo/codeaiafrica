@@ -1,14 +1,14 @@
+import { adminApi } from "./admin";
 import { expect, test, type Page } from "@playwright/test";
 
 /** Solve every step of every lab in the real page: real Python in the browser, the real API, a fake AI provider. */
-const ADMIN = { email: "admin@e2e.test", password: "e2e-password-123" };
 type Step = { id: string; kind: string; title: string; starter?: string; solution?: string; lines?: string[]; options?: string[] };
 
 test.describe.configure({ mode: "parallel" });
 let token = "";
 
-test.beforeAll(async ({ request }) => {
-  await request.post("/api/admin/login", { data: ADMIN });
+test.beforeAll(async () => {
+  const request = await adminApi();
   const settings = await (await request.get("/api/admin/settings")).json();
   if (settings.block_paste) await request.put("/api/admin/settings", { data: { ...settings, block_paste: false } });
   token = (await (await request.get("/api/admin/learners")).json()).learners[0].token;

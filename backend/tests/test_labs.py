@@ -154,3 +154,17 @@ def test_code_that_leans_on_something_missing_falls_back():
     assert not {p["name"]: p for p in labs.agent_pieces(4, "shop", "", mine)}["look_up"]["mine"]
     fine = {(4, "look-up"): "import math\ndef look_up(item):\n    parts = [str(DATA.get(i)) for i in [item.lower()]]\n    return parts[0] + str(math.pi)\n"}
     assert {p["name"]: p for p in labs.agent_pieces(4, "shop", "", fine)}["look_up"]["mine"]
+
+
+def test_agent_design_doc_matches_the_labs():
+    import runpy
+    from pathlib import Path
+    doc = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "agent_doc.py"), run_name="doc")
+    assert doc["FILE"].read_text(encoding="utf-8") == doc["build"](), "Run: python backend/scripts/agent_doc.py"
+
+
+def test_the_homepage_and_learner_area_share_one_syllabus(client):
+    from app.course import WEEKS
+    public = client.get("/api/public/course").json()
+    assert [w["title"] for w in public["weeks"]] == [w["title"] for w in WEEKS]
+    assert sorted(n for p in public["phases"] for n in p["weeks"]) == list(range(1, 13))

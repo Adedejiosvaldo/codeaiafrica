@@ -31,7 +31,7 @@ export interface LearnerWeek extends Week {
   guide: { title: string; body: string }[];
   recap_score: number | null;
   recording_url: string;
-  summary: string;
+  session_summary: string;
   reflection: { text: string; feedback: string; feedback_by: string; feedback_at: string | null } | null;
   value: string | null;
   submitted_at: string | null;

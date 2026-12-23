@@ -102,9 +102,9 @@ function Week({ after, now }: { after: boolean; now: number }) {
           {data.stuck.length ? (
             <ul className="mt-2 divide-y divide-line">
               {data.stuck.map((s) => (
-                <li key={s.step} className="flex items-baseline justify-between gap-4 py-2.5">
+                <li key={s.step} className="flex flex-col py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                   <span>{s.title}</span>
-                  <span className="shrink-0 text-right text-sm text-ink-soft">{s.stopped_here} stopped here{s.failed_checks ? `, ${s.failed_checks} failed checks` : ""}</span>
+                  <span className="shrink-0 text-sm text-ink-soft">{s.stopped_here} stopped here{s.failed_checks ? `, ${s.failed_checks} failed checks` : ""}</span>
                 </li>
               ))}
             </ul>

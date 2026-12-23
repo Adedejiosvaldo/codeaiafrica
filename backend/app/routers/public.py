@@ -38,7 +38,7 @@ def public_course():
                        "objectives": course.DETAILS[w["week"]][1]} for w in course.WEEKS]}
 
 
-@router.post("/waitlist", status_code=201, dependencies=[Depends(limit("waitlist", 10, 3600))])
+@router.post("/waitlist", status_code=201, dependencies=[Depends(limit("waitlist", 40, 3600))])
 def join_waitlist(body: WaitlistIn, db: Session = Depends(get_db)):
     if body.website:  # a bot filled the hidden field: pretend it worked
         return {"message": "You're on the list."}
@@ -50,7 +50,7 @@ def join_waitlist(body: WaitlistIn, db: Session = Depends(get_db)):
     return {"message": "You're on the list. We'll message you when applications open."}
 
 
-@router.post("/applications", status_code=201, dependencies=[Depends(limit("apply", 5, 3600))])
+@router.post("/applications", status_code=201, dependencies=[Depends(limit("apply", 40, 3600))])
 def apply(body: ApplicationIn, request: Request, tasks: BackgroundTasks, db: Session = Depends(get_db)):
     if not settings(db).applications_open:
         raise HTTPException(403, "Applications are closed right now. Join the waitlist and we'll tell you when they open.")

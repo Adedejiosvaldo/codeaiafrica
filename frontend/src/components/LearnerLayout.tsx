@@ -32,9 +32,9 @@ export default function LearnerLayout() {
   const up = nextWeek(data);
   const nav = [
     { to: base, label: "Home", icon: Home, end: true },
-    { to: `${base}/path`, label: "Learning path", icon: Map },
+    { to: `${base}/path`, label: "Learning path", short: "Path", icon: Map },
     { to: `${base}/agent`, label: "My agent", icon: Bot },
-    { to: `${base}/quiz`, label: "Knowledge check", icon: ClipboardList },
+    { to: `${base}/quiz`, label: "Knowledge check", short: "Quiz", icon: ClipboardList },
   ];
 
   return (
@@ -83,11 +83,11 @@ export default function LearnerLayout() {
       {/* Mobile bottom tab bar */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden" aria-label="Learner">
         <div className="grid grid-cols-4">
-          {nav.map(({ to, label, icon: Icon, end }) => (
+          {nav.map(({ to, label, short, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => cx(
               "flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-[color] duration-150",
               isActive ? "text-brand-700" : "text-ink-faint")}>
-              <Icon className="h-5 w-5" aria-hidden /> {label}
+              <Icon className="h-5 w-5" aria-hidden /> {short ?? label}
             </NavLink>
           ))}
         </div>

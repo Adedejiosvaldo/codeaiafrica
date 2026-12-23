@@ -86,10 +86,10 @@ export default function AdminLayout() {
               aria-label="Sign out"><LogOut className="h-4 w-4" /></button>
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none]">
+        <nav className="flex justify-between overflow-x-auto px-2 pb-2 [scrollbar-width:none]">
           {nav.map(({ to, label, end }) => (
             <NavLink key={to} to={to} end={end}
-              className={({ isActive }) => cx("shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium",
+              className={({ isActive }) => cx("shrink-0 rounded-full px-2 py-1.5 text-sm font-medium",
                 isActive ? "bg-ink text-white" : "text-ink-soft hover:bg-ink/5")}>
               {label}
             </NavLink>

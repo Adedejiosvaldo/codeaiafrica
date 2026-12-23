@@ -2,6 +2,7 @@
 
 Every call goes through one shared httpx client (app.state.http), so tests can swap in a fake transport.
 """
+import os
 import time
 from threading import BoundedSemaphore
 
@@ -9,7 +10,7 @@ import httpx
 from fastapi import HTTPException
 
 # At most this many provider calls at once; the rest wait their turn (smooths Saturday-session bursts)
-_slots = BoundedSemaphore(8)
+_slots = BoundedSemaphore(max(1, int(os.environ.get("AI_AT_ONCE") or 24)))
 
 
 def make_client(transport=None):
@@ -29,20 +30,17 @@ def chunker_alive(cfg, client=None):
 def _call(client, url, key, payload, retries=2):
     """POST JSON to a provider, retrying briefly if it says it's busy (429/5xx)."""
     headers = {"Authorization": f"Bearer {key}"} if key else {}
-    with _slots:
-        for attempt in range(retries + 1):
-            try:
+    for attempt in range(retries + 1):
+        try:
+            with _slots:
                 r = client.post(url, json=payload, headers=headers)
-            except httpx.TimeoutException:
-                raise HTTPException(504, "The AI service took too long to answer. Try again in a moment.")
-            except httpx.HTTPError:
-                raise HTTPException(502, "Couldn't reach the AI service. Try again in a moment.")
-            if r.status_code in (429, 500, 502, 503) and attempt < retries:
-                wait = min(float(r.headers.get("retry-after", 0) or 0) or 1.5 * (attempt + 1), 5)
-                time.sleep(wait)
-                continue
+        except httpx.TimeoutException:
+            raise HTTPException(504, "The AI service took too long to answer. Try again in a moment.")
+        except httpx.HTTPError:
+            raise HTTPException(502, "Couldn't reach the AI service. Try again in a moment.")
+        if r.status_code not in (429, 500, 502, 503) or attempt == retries:
             return r
-    return r
+        time.sleep(min(float(r.headers.get("retry-after", 0) or 0) or 1.5 * (attempt + 1), 5))
 
 
 def provider_error(r):

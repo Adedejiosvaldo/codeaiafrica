@@ -1,6 +1,8 @@
 """Akada Labs web app: the API, plus the built frontend when present."""
 import hmac
+from contextlib import asynccontextmanager
 
+from anyio import to_thread
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.exceptions import RequestValidationError
@@ -106,10 +108,17 @@ def init_sentry(cfg):
         print("SENTRY_DSN is set but sentry-sdk isn't installed; skipping error tracking.")
 
 
+@asynccontextmanager
+async def lifespan(app):
+    # Most requests are quick, but an AI reply takes seconds. Leave room for a class waiting on replies, plus everyone else.
+    to_thread.current_default_thread_limiter().total_tokens = 150
+    yield
+
+
 def create_app(cfg: Config | None = None):
     cfg = cfg or default_config
     init_sentry(cfg)
-    app = FastAPI(title="Akada Labs", docs_url="/api/docs", openapi_url="/api/openapi.json")
+    app = FastAPI(lifespan=lifespan, title="Akada Labs", docs_url="/api/docs", openapi_url="/api/openapi.json")
     app.state.config = cfg
     app.state.db = Database(cfg.database_url)
     app.state.limiter = RateLimiter()

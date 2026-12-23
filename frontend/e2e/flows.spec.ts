@@ -1,11 +1,5 @@
+import { ADMIN, adminApi } from "./admin";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-
-const ADMIN = { email: "admin@e2e.test", password: "e2e-password-123" };
-
-async function adminApi(request: APIRequestContext) {
-  await request.post("/api/admin/login", { data: ADMIN });
-  return request;
-}
 
 async function openApplications(request: APIRequestContext) {
   const s = await (await request.get("/api/admin/settings")).json();
@@ -22,8 +16,8 @@ async function typeCode(page: Page, code: string) {
 test.describe.serial("Akada Labs", () => {
   let token = "";
 
-  test("someone applies through the form", async ({ page, request }) => {
-    await openApplications(await adminApi(request));
+  test("someone applies through the form", async ({ page }) => {
+    await openApplications(await adminApi());
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /Build your own AI tool/ })).toBeVisible();
     await page.getByRole("link", { name: "Apply free" }).first().click();
@@ -105,7 +99,7 @@ test.describe.serial("Akada Labs", () => {
     await expect(page.locator(".cm-content")).toContainText('print("print(');
   });
 
-  test("the helper answers, and a question reaches the team", async ({ page, request }) => {
+  test("the helper answers, and a question reaches the team", async ({ page }) => {
     await page.goto(`/learn/${token}/lab/1`);
     await page.getByRole("button", { name: "I'm stuck" }).click();
     const sheet = page.getByRole("dialog");
@@ -115,7 +109,7 @@ test.describe.serial("Akada Labs", () => {
     await sheet.getByLabel("Your question").fill("Please can a person explain?");
     await sheet.getByRole("button", { name: "Ask the team" }).click();
     await expect(sheet.getByText("Sent to the team")).toBeVisible();
-    const waiting = await (await (await adminApi(request)).get("/api/admin/help")).json();
+    const waiting = await (await (await adminApi()).get("/api/admin/help")).json();
     expect(waiting.items[0].question).toBe("Please can a person explain?");
   });
 
@@ -144,7 +138,7 @@ test.describe.serial("Akada Labs", () => {
   });
 
   test("the admin finds the learner, answers, and old links still work", async ({ page }) => {
-    await page.request.post("/api/admin/login", { data: ADMIN });
+    await page.context().addCookies((await (await adminApi()).storageState()).cookies);
     await page.goto("/admin/feedback");
     await expect(page).toHaveURL(/learners\?tab=reflections/);
     await page.goto("/admin/learners?tab=help");

@@ -3,7 +3,7 @@
 This puts the whole platform on one server (4 GB RAM / 4 vCPU is plenty for a 40-person cohort):
 
 ```
-Internet ──▶ Caddy (HTTPS, ports 80/443) ──▶ Akada app (site, API, browser lab) ──▶ RAG chunker
+Internet ──▶ Caddy (HTTPS, ports 80/443) ──▶ Akada app (site, API) ──▶ RAG chunker
                                                     │
                                                     └──▶ AI provider (Groq/Gemini), with your key
 ```
@@ -96,7 +96,26 @@ docker compose cp backups/akada-YYYYMMDD-HHMMSS.db app:/data/akada.db
 docker compose start app
 ```
 
-## 5. Updating
+## 5. Daily emails
+
+Reminders, the Friday summary and the 3-month survey go out from one daily command. Add it to the same crontab:
+
+```bash
+10 7 * * * cd /opt/akada && docker compose exec -T app python -m app.cli daily >> /var/log/akada-daily.log 2>&1
+```
+
+That's 08:10 in Lagos if the server's clock is on UTC. Running it twice in a day is safe. Reminders can be turned off in Settings.
+
+## 6. Check it can take your class
+
+```bash
+docker compose exec app python scripts/load_test.py --learners 30
+```
+
+It takes about 40 seconds and uses a throwaway database and a fake AI provider, so it's safe on a live server, but run it when
+nobody is in a lab. It doesn't test your real AI provider's limits: check those on the provider's site.
+
+## 7. Updating
 
 ```bash
 cd /opt/akada
@@ -105,13 +124,13 @@ git pull
 docker compose up -d --build  # database migrations run automatically on start
 ```
 
-## 6. Keeping an eye on it
+## 8. Keeping an eye on it
 
 - **Uptime:** point a free monitor (UptimeRobot, Better Stack) at `https://your-domain/api/health`.
   It returns an error if the database is down, and `"chunker": "unreachable"` if the chunker is.
 - **Errors:** set `SENTRY_DSN` in `.env` to get an email when the app hits an error (free Sentry plan).
 - **Logs:** `docker compose logs -f app` (or `caddy`, `chunker`).
-- **AI usage:** the team dashboard's **AI usage** page shows calls per day and per learner, against the
+- **AI usage:** the team dashboard's **Settings, AI usage** page shows calls per day and per learner, against the
   limits in `.env`.
 
 ## Settings reference
@@ -121,10 +140,13 @@ run `docker compose up -d` to apply it.
 
 | Setting | What it does |
 | --- | --- |
-| `AI_API_KEY`, `AI_BASE_URL`, `AI_MODELS` | The AI provider for labs 7-10. Any OpenAI-compatible API works. |
+| `AI_API_KEY`, `AI_BASE_URL`, `AI_MODELS` | The AI provider for the labs, the agent chat and the helper. Any OpenAI-compatible API works. |
+| `AI_BACKUP_*` | A second provider, used when the first is busy or down. |
+| `HELP_DAILY_LIMIT`, `HELP_MODEL` | Hints per learner per day, and the model that gives them. |
+| `AI_AT_ONCE` | AI calls sent at the same moment. More wait their turn. |
 | `AI_DAILY_LIMIT` | AI calls each learner can make per day (resets at midnight Lagos time). |
 | `AI_DAILY_BUDGET` | All AI calls per day, across everyone. A hard stop on cost. |
-| `EMBED_*` | Embeddings for weeks 8-9 (Groq doesn't offer them; Gemini does). |
+| `EMBED_*` | Embeddings for weeks 6-9 (Groq doesn't offer them; Gemini does). |
 | `SMTP_*` | Email for learner links, application updates and the waitlist. |
 
 ## The chunker

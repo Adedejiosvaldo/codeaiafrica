@@ -17,8 +17,21 @@ def test_login_is_rate_limited(limited, client):
 
 
 def test_applications_are_rate_limited(limited, client, admin, open_applications):
-    codes = [client.post("/api/applications", json=application(email=f"r{i}@x.com")).status_code for i in range(6)]
-    assert codes[:5] == [201] * 5 and codes[5] == 429
+    codes = [client.post("/api/applications", json=application(email=f"r{i}@x.com")).status_code for i in range(41)]
+    assert codes[:40] == [201] * 40 and codes[40] == 429  # high enough for a campus or cyber café on one address
+
+
+def test_learners_on_one_network_dont_use_up_each_others_limits(limited, client, admin, open_applications):
+    tokens = []
+    for i in range(2):
+        app_id = client.post("/api/applications", json=application(email=f"n{i}@x.com")).json().get("id")
+        rows = admin.get("/api/admin/applications").json()
+        app_id = next(r["id"] for r in rows if r["email"] == f"n{i}@x.com")
+        tokens.append(admin.patch(f"/api/admin/applications/{app_id}", json={"status": "accepted"}).json()["learner_token"])
+    save = lambda t: client.put(f"/api/learner/{t}/labs/1/steps/first-call/code", json={"code": "x"}).status_code  # noqa: E731
+    while save(tokens[0]) == 200:
+        pass
+    assert save(tokens[0]) == 429 and save(tokens[1]) == 200
 
 
 def make_ta(admin, app):
