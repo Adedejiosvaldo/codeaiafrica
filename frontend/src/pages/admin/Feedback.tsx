@@ -17,7 +17,7 @@ export default function Feedback() {
     <>
       <PageHeader title="Reflections" description="What learners wrote about each week, in their own words. A short, specific reply keeps people going."
         actions={
-          <div className="flex gap-1 rounded-full bg-card p-1 ring-1 ring-line">
+          <div className="flex gap-1 rounded-xl bg-card p-1 ring-1 ring-line">
             {([[true, "Needs a reply"], [false, "All"]] as const).map(([v, l]) => (
               <button key={l} onClick={() => setPending(v)} className={cx("rounded-full px-3.5 py-1.5 text-sm font-semibold transition-[background-color,color] duration-150",
                 pending === v ? "bg-ink text-white" : "text-ink-soft")}>{l}</button>

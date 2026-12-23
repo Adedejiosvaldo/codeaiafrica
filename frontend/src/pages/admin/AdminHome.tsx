@@ -36,16 +36,16 @@ export default function AdminHome() {
     <>
       <PageHeader title={`Hello${me.name ? `, ${me.name.split(" ")[0]}` : ""}`} description={`${data.cohort_name}. ${where}.`} />
       <section aria-label="To do">
-        <h2 className="mb-3 text-lg font-bold">To do</h2>
+        <h2 className="mb-3 text-lg font-semibold">To do</h2>
         <Card className="overflow-hidden">
           {data.todos.length === 0 ? (
-            <p className="flex items-center gap-3 px-5 py-5 text-[17px]"><CheckCircle2 className="h-5 w-5 text-brand-600" aria-hidden /> Nothing needs you right now.</p>
+            <p className="flex items-center gap-3 px-5 py-5 text-[17px]"><CheckCircle2 className="h-5 w-5 text-good-600" aria-hidden /> Nothing needs you right now.</p>
           ) : (
             <ul className="divide-y divide-line">
               {data.todos.map((t) => (
                 <li key={t.key}>
                   <Link to={t.link} className="flex min-h-16 items-center gap-4 px-5 py-3 transition-[background-color] duration-150 hover:bg-brand-50/50">
-                    <span className="min-w-9 font-display text-2xl font-bold tabular-nums text-brand-700">{t.count}</span>
+                    <span className="min-w-9 text-2xl font-semibold tabular-nums text-brand-700">{t.count}</span>
                     <span className="flex-1 text-[17px]">{t.text}</span>
                     <ChevronRight className="h-5 w-5 text-ink-faint" aria-hidden />
                   </Link>
@@ -66,11 +66,11 @@ function Applying({ open, isAdmin, started }: { open: boolean; isAdmin: boolean;
   const a = data.applications;
   return (
     <section className="mt-8">
-      <h2 className="mb-3 text-lg font-bold">Applications are {open ? "open" : "closed"}</h2>
+      <h2 className="mb-3 text-lg font-semibold">Applications are {open ? "open" : "closed"}</h2>
       <Card className="p-5 sm:p-6">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
           {([["Applied", a.total], ["Eligible", a.eligible], ["Places filled", `${data.learners.total} of ${data.cap}`], ["On the waitlist", data.waitlist]] as const).map(([k, v]) => (
-            <div key={k}><dt className="text-sm text-ink-soft">{k}</dt><dd className="mt-0.5 font-display text-3xl font-bold tabular-nums">{v}</dd></div>
+            <div key={k}><dt className="text-sm text-ink-soft">{k}</dt><dd className="mt-0.5 text-3xl font-semibold tabular-nums">{v}</dd></div>
           ))}
         </dl>
         <div className="mt-6 flex flex-wrap gap-2">
@@ -90,12 +90,12 @@ function Week({ after, now }: { after: boolean; now: number }) {
   const answers = all ? data.answers : data.answers.slice(0, 2);
   return (
     <section className="mt-8">
-      <h2 className="mb-3 text-lg font-bold">Week {data.week} so far</h2>
+      <h2 className="mb-3 text-lg font-semibold">Week {data.week} so far</h2>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="p-5 sm:p-6">
           <dl className="grid grid-cols-3 gap-4">
             {([["Active this week", data.active], ["Started the lab", data.started], ["Finished it", data.finished]] as const).map(([k, v]) => (
-              <div key={k}><dt className="text-sm text-ink-soft">{k}</dt><dd className="mt-0.5 font-display text-3xl font-bold tabular-nums">{v}<span className="text-lg text-ink-faint">/{data.learners}</span></dd></div>
+              <div key={k}><dt className="text-sm text-ink-soft">{k}</dt><dd className="mt-0.5 text-3xl font-semibold tabular-nums">{v}<span className="text-lg text-ink-faint">/{data.learners}</span></dd></div>
             ))}
           </dl>
           <h3 className="mt-6 text-[15px] font-semibold">Where people are stuck</h3>

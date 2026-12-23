@@ -10,7 +10,7 @@ export function StatCard({ label, value, sub, icon, tone = "brand" }:
         <p className="text-sm font-medium text-ink-soft">{label}</p>
         <span className={cx("grid h-9 w-9 place-items-center rounded-xl", tones[tone])}>{icon}</span>
       </div>
-      <p className="mt-2 font-display text-[34px] font-bold leading-none tabular-nums">{value}</p>
+      <p className="mt-2 text-[34px] font-semibold leading-none tabular-nums">{value}</p>
       {sub && <p className="mt-2 text-sm text-ink-soft">{sub}</p>}
     </Card>
   );
@@ -25,8 +25,8 @@ export function Bars({ data, height = 140, labelEvery = 1, color = "bg-brand-500
       <div className="flex items-end gap-[3px]" style={{ height }} role="img"
         aria-label={data.map((d) => `${d.title ?? d.label}: ${d.value}`).join(", ")}>
         {data.map((d) => (
-          <div key={d.label} className="group relative flex h-full flex-1 items-end">
-            <div className={cx("w-full rounded-t-[4px] transition-opacity group-hover:opacity-80", d.value ? color : "bg-line")}
+          <div key={d.label} className="group relative flex h-full flex-1 items-end justify-center">
+            <div className={cx("w-full max-w-10 rounded-t-[4px] transition-opacity group-hover:opacity-80", d.value ? color : "bg-line")}
               style={{ height: `${d.value ? Math.max(4, (d.value / max) * 100) : 2}%` }} />
             <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs font-medium text-white opacity-0 shadow group-hover:opacity-100">
               {d.title ?? d.label}: {d.value}

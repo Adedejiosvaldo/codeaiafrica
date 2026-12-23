@@ -34,7 +34,7 @@ export default function Results() {
         {big.map(([name, value, sub]) => (
           <Card key={name} className="p-5">
             <p className="text-sm font-medium text-ink-soft">{name}</p>
-            <p className="mt-1.5 font-display text-4xl font-bold tabular-nums">{value}</p>
+            <p className="mt-1.5 text-4xl font-semibold tabular-nums">{value}</p>
             <p className="mt-1.5 text-sm text-ink-soft">{sub}</p>
           </Card>
         ))}
@@ -42,22 +42,22 @@ export default function Results() {
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <Card className="p-5 sm:p-6">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-lg font-bold">Labs submitted, by week</h2>
+            <h2 className="text-lg font-semibold">Labs submitted, by week</h2>
             <span className="text-sm text-ink-soft">{data.learners.total} learners</span>
           </div>
           <div className="mt-5">
-            <Bars color="bg-sun-500" height={200} data={data.learners.submissions_per_week.map((w) => ({ label: `W${w.week}`, title: `Week ${w.week}`, value: w.count }))} />
+            <Bars height={200} data={data.learners.submissions_per_week.map((w) => ({ label: `W${w.week}`, title: `Week ${w.week}`, value: w.count }))} />
           </div>
         </Card>
         <Card className="p-5 sm:p-6">
-          <h2 className="text-lg font-bold">Knowledge check</h2>
+          <h2 className="text-lg font-semibold">Knowledge check</h2>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {[["Week 1", pre], ["Week 12", post]].map(([name, p]) => {
               const phase = p as Stats["quiz"]["pre"];
               return (
                 <div key={name as string} className="rounded-xl bg-paper p-4">
                   <p className="text-sm text-ink-soft">{name as string}</p>
-                  <p className="font-display text-3xl font-bold">{phase.average ?? "—"}{phase.average !== null && <span className="text-lg text-ink-faint">%</span>}</p>
+                  <p className="text-3xl font-semibold">{phase.average ?? "—"}{phase.average !== null && <span className="text-lg text-ink-faint">%</span>}</p>
                   <p className="text-xs text-ink-faint">{phase.count} taken</p>
                 </div>
               );
@@ -77,7 +77,7 @@ export default function Results() {
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <Card className="p-5 sm:p-6">
-          <h2 className="text-lg font-bold">3 months later</h2>
+          <h2 className="text-lg font-semibold">3 months later</h2>
           {r.follow_up.answered ? (
             <>
               <p className="mt-1 text-ink-soft">{r.follow_up.answered} answered. {r.follow_up.in_use} still {r.follow_up.in_use === 1 ? "has" : "have"} an agent in use.</p>
@@ -86,7 +86,7 @@ export default function Results() {
           ) : <p className="mt-1 text-ink-soft">Learners get a short survey about 3 months after the course. Their answers show here.</p>}
         </Card>
         <Card className="p-5 sm:p-6">
-          <h2 className="text-lg font-bold">In their words</h2>
+          <h2 className="text-lg font-semibold">In their words</h2>
           {r.follow_up.stories.length ? <ul className="mt-3 space-y-3">{r.follow_up.stories.map((t, i) => <li key={i} className="whitespace-pre-line rounded-xl bg-paper p-4 text-[15px]">{t}</li>)}</ul>
             : <p className="mt-1 text-ink-soft">Nothing yet. {r.capstones} capstones chosen, {r.guests} demo day guests registered, {r.explained} agent explanations confirmed.</p>}
         </Card>

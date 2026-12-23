@@ -34,20 +34,20 @@ export default function AdminLayout() {
   }
 
   if (error && error.status !== 401) {
-    return <ErrorState message={error.message} action={<Button onClick={() => window.location.reload()}>Try again</Button>} />;
+    return <div className="akada-ui min-h-dvh"><ErrorState message={error.message} action={<Button onClick={() => window.location.reload()}>Try again</Button>} /></div>;
   }
-  if (loading || !me) return <div className="min-h-dvh bg-paper"><PageLoader /></div>;
+  if (loading || !me) return <div className="akada-ui min-h-dvh"><PageLoader /></div>;
 
   // Teaching assistants see what they need each week. An application to score still opens from their Home list.
   const nav = NAV.filter((n) => me.role === "admin" || n.ta);
 
   return (
-    <div className="min-h-dvh bg-paper lg:grid lg:grid-cols-[240px_1fr]">
+    <div className="akada-ui min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-card px-3 py-5 lg:flex">
         <Link to="/admin" className="px-3"><Logo /></Link>
-        <p className="mt-1 px-3 text-xs font-medium uppercase tracking-wider text-ink-faint">Team dashboard</p>
-        <nav className="mt-6 space-y-0.5">
+        <p className="mt-1 px-3 text-xs font-medium text-ink-faint">Team dashboard</p>
+        <nav className="mt-7 space-y-0.5">
           {nav.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end}
               className={({ isActive }) => cx(
@@ -86,20 +86,24 @@ export default function AdminLayout() {
               aria-label="Sign out"><LogOut className="h-4 w-4" /></button>
           </div>
         </div>
-        <nav className="flex justify-between overflow-x-auto px-2 pb-2 [scrollbar-width:none]">
-          {nav.map(({ to, label, end }) => (
-            <NavLink key={to} to={to} end={end}
-              className={({ isActive }) => cx("shrink-0 rounded-full px-2 py-1.5 text-sm font-medium",
-                isActive ? "bg-ink text-white" : "text-ink-soft hover:bg-ink/5")}>
-              {label}
-            </NavLink>
-          ))}
-        </nav>
       </div>
 
-      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
+      <main className="min-w-0 px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-9">
         <Suspense fallback={<PageLoader />}><Outlet context={me} /></Suspense>
       </main>
+
+      {/* Mobile bottom tab bar, as in the learner area */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Team">
+        <div className="flex">
+          {nav.map(({ to, label, icon: Icon, end }) => (
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => cx(
+              "flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold transition-[color] duration-150",
+              isActive ? "text-ink" : "text-ink-faint")}>
+              <Icon className="h-5 w-5" aria-hidden /> {label}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
     </div>
   );
 }
@@ -118,7 +122,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[28px] font-bold leading-tight sm:text-3xl">{title}</h1>
+        <h1 className="text-[30px] font-semibold leading-[1.1] sm:text-[38px]">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-ink-soft">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

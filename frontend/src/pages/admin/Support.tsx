@@ -126,7 +126,7 @@ export function Sessions({ current }: { current: number }) {
             {data.map((x) => (
               <li key={x.week}><button onClick={() => setWeek(x.week)} aria-current={x.week === week || undefined}
                 className={`flex w-full items-center gap-2 px-4 py-2.5 text-left text-[15px] ${x.week === week ? "bg-brand-50 font-semibold" : "hover:bg-paper"}`}>
-                <span className="flex-1">{x.week}. {x.title}</span>{(x.recording_url || x.summary) && <Check className="h-4 w-4 shrink-0 text-brand-600" aria-label="Added" />}
+                <span className="flex-1">{x.week}. {x.title}</span>{(x.recording_url || x.summary) && <Check className="h-4 w-4 shrink-0 text-good-600" aria-label="Added" />}
               </button></li>
             ))}
           </ul>
@@ -143,7 +143,7 @@ function SessionForm({ s, onSaved }: { s: Session; onSaved: () => void }) {
   const toast = useToast();
   return (
     <Card className="p-5 sm:p-6">
-      <h3 className="text-lg font-bold">Week {s.week}: {s.title}</h3>
+      <h3 className="text-lg font-semibold">Week {s.week}: {s.title}</h3>
       <form className="mt-4 space-y-5" onSubmit={async (e) => {
         e.preventDefault(); setBusy(true);
         try { toast((await api.put<{ message: string }>(`/admin/sessions/${s.week}`, form)).message); onSaved(); }
@@ -183,11 +183,11 @@ export function Explanations() {
               <li key={r.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
                   <Link to={`/admin/learners/${r.id}`} className="font-semibold hover:underline">{r.name}</Link>
-                  <p className="text-sm text-ink-soft">{r.agent_name ? `${r.agent_name} · ` : ""}{r.labs_done} weeks done{r.eligible ? "" : ", not enough for a certificate yet"}</p>
+                  <p className="text-sm text-ink-soft">{r.agent_name ? `${r.agent_name} · ` : ""}{r.labs_done} week{r.labs_done === 1 ? "" : "s"} done{r.eligible ? "" : ", not enough for a certificate yet"}</p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   {r.link && <AButton size="sm" variant="secondary" href={r.link} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" aria-hidden /> Watch</AButton>}
-                  {r.explained_at ? <><Badge tone="brand">Confirmed {formatDate(r.explained_at)}</Badge><Button size="sm" variant="ghost" onClick={() => set(r, false)}>Undo</Button></>
+                  {r.explained_at ? <><Badge tone="good">Confirmed {formatDate(r.explained_at)}</Badge><Button size="sm" variant="ghost" onClick={() => set(r, false)}>Undo</Button></>
                     : <Button size="sm" variant={r.link ? "primary" : "ghost"} onClick={() => set(r, true)}>{r.link ? "Confirm" : "Confirm, done live"}</Button>}
                 </div>
               </li>

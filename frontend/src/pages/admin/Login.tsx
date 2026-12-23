@@ -28,19 +28,19 @@ export default function Login() {
   }
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-2">
+    <div className="akada-ui grid min-h-dvh lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-brand-900 p-12 text-white lg:flex lg:flex-col">
-        <div aria-hidden className="absolute -bottom-32 -right-32 h-[460px] w-[460px] rounded-full bg-sun-300/20 blur-3xl" />
         <Link to="/"><Logo light /></Link>
         <div className="relative mt-auto max-w-md">
-          <p className="font-display text-4xl font-bold leading-tight">Every learner, every lab, in one place.</p>
+          <span aria-hidden className="mb-7 block h-1 w-24 rounded-full bg-linear-to-r from-[#f6c453] via-[#ff8a5c] to-[#3d6bff]" />
+          <p className="text-[44px] font-semibold leading-[1.05] tracking-[-0.04em]">Every learner, every lab, in one place.</p>
           <p className="mt-4 text-lg text-white/70">Review applications, run selection, and see who needs a nudge this week.</p>
         </div>
       </div>
       <div className="grid place-items-center px-4 py-12">
         <div className="w-full max-w-sm">
           <Link to="/" className="lg:hidden"><Logo /></Link>
-          <h1 className="mt-8 text-3xl font-bold lg:mt-0">Team sign in</h1>
+          <h1 className="mt-8 text-3xl font-semibold lg:mt-0">Team sign in</h1>
           <p className="mt-1 text-ink-soft">For Akada Labs staff and TAs.</p>
           <Card className="mt-6 p-6">
             <form onSubmit={submit} className="space-y-5">

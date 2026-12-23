@@ -22,7 +22,7 @@ export default function DemoDayAdmin() {
         </>} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="overflow-hidden">
-          <h2 className="flex items-center gap-2 px-5 pt-5 text-lg font-bold sm:px-6"><Users className="h-5 w-5 text-brand-600" aria-hidden /> Registered guests <span className="text-ink-faint">({data.registrations.length})</span></h2>
+          <h2 className="flex items-center gap-2 px-5 pt-5 text-lg font-semibold sm:px-6"><Users className="h-5 w-5 text-brand-600" aria-hidden /> Registered guests <span className="text-ink-faint">({data.registrations.length})</span></h2>
           {data.registrations.length === 0 ? <EmptyState icon={<Users className="h-6 w-6" />} title="No one yet">Share the public demo day page.</EmptyState> : (
             <ul className="mt-3 max-h-[520px] divide-y divide-line overflow-y-auto overscroll-contain">
               {data.registrations.map((r) => (
@@ -35,13 +35,13 @@ export default function DemoDayAdmin() {
           )}
         </Card>
         <Card className="overflow-hidden">
-          <h2 className="flex items-center gap-2 px-5 pt-5 text-lg font-bold sm:px-6"><Rocket className="h-5 w-5 text-sun-500" aria-hidden /> Capstones <span className="text-ink-faint">({data.capstones.length})</span></h2>
+          <h2 className="flex items-center gap-2 px-5 pt-5 text-lg font-semibold sm:px-6"><Rocket className="h-5 w-5 text-brand-600" aria-hidden /> Capstones <span className="text-ink-faint">({data.capstones.length})</span></h2>
           {data.capstones.length === 0 ? <EmptyState icon={<Rocket className="h-6 w-6" />} title="None chosen yet">Learners pick one in week 9.</EmptyState> : (
             <ul className="mt-3 divide-y divide-line">
               {data.capstones.map((c) => (
                 <li key={c.learner + c.title} className="flex items-start justify-between gap-3 px-5 py-3 sm:px-6">
                   <div><p className="font-medium">{c.title}</p><p className="text-sm text-ink-soft">{c.learner} · {c.brief}</p></div>
-                  <Badge tone={c.public ? "brand" : "neutral"}>{c.public ? "In showcase" : "Private"}</Badge>
+                  <Badge tone={c.public ? "good" : "neutral"}>{c.public ? "In showcase" : "Private"}</Badge>
                 </li>
               ))}
             </ul>

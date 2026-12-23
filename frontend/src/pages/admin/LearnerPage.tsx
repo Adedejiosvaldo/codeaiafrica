@@ -55,7 +55,7 @@ export default function LearnerPage() {
       <Link to="/admin/learners" className="inline-flex items-center gap-1.5 py-1 text-sm font-medium text-ink-soft hover:text-ink"><ArrowLeft className="h-4 w-4" aria-hidden /> Learners</Link>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold">{d.name}</h1>
+          <h1 className="text-3xl font-semibold">{d.name}</h1>
           <p className="mt-1 text-ink-soft [overflow-wrap:anywhere]">{d.email}{d.whatsapp && ` · ${d.whatsapp}`}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -75,7 +75,7 @@ export default function LearnerPage() {
       <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr] xl:items-start">
         <div className="min-w-0 space-y-4">
           <Card className="overflow-hidden">
-            <h2 className="px-5 pt-5 text-lg font-bold">Weeks</h2>
+            <h2 className="px-5 pt-5 text-lg font-semibold">Weeks</h2>
             <ul className="mt-2 divide-y divide-line">
               {d.weeks.map((w) => {
                 const passed = w.steps.filter((s) => s.passed).length;
@@ -84,7 +84,7 @@ export default function LearnerPage() {
                   <li key={w.week}>
                     <details className="group">
                       <summary className={cx("flex min-h-13 list-none items-center gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden", any ? "cursor-pointer hover:bg-paper" : "pointer-events-none")} tabIndex={any ? 0 : -1}>
-                        <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-md text-xs font-semibold", w.done ? "bg-brand-500 text-white" : "bg-line/70 text-ink-soft")}>{w.done ? <Check className="h-3.5 w-3.5" aria-label="Done" /> : w.week}</span>
+                        <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-md text-xs font-semibold", w.done ? "bg-good-600 text-white" : "bg-line/70 text-ink-soft")}>{w.done ? <Check className="h-3.5 w-3.5" aria-label="Done" /> : w.week}</span>
                         <span className="min-w-0 flex-1 truncate">{w.done ? `${w.week}. ` : ""}{w.title}</span>
                         <span className="shrink-0 text-sm text-ink-soft">{w.steps.length > 0 && passed > 0 && `${passed}/${w.steps.length} steps`}{w.attended && <span className="ml-2">Joined live</span>}{d.recaps[w.week] !== undefined && <span className="ml-2 hidden sm:inline">Recap {d.recaps[w.week]}/3</span>}</span>
                         {any && <ChevronDown className="h-4 w-4 shrink-0 text-ink-faint transition-transform duration-150 group-open:rotate-180" aria-hidden />}
@@ -111,7 +111,7 @@ export default function LearnerPage() {
           </Card>
           {d.help.length > 0 && (
             <Card className="p-5">
-              <h2 className="text-lg font-bold">What they asked</h2>
+              <h2 className="text-lg font-semibold">What they asked</h2>
               <ul className="mt-3 space-y-4">
                 {d.help.map((h) => (
                   <li key={h.id}><p className="font-medium">{h.question} <span className="text-sm font-normal text-ink-soft">Week {h.week}, {formatDate(h.created_at)}{h.for_team && !h.resolved ? ", waiting for the team" : ""}</span></p>
@@ -130,17 +130,17 @@ export default function LearnerPage() {
             {d.problem && <><p className="mt-5 text-sm text-ink-soft">The problem they applied with</p><p className="mt-1 whitespace-pre-line">{d.problem}</p></>}
           </Card>
           <Card className="p-5">
-            <h2 className="text-lg font-bold">Their agent</h2>
+            <h2 className="text-lg font-semibold">Their agent</h2>
             <p className="mt-1">{d.agent.name || "Not named yet"} <span className="text-ink-soft">· {d.agent.theme}</span></p>
             {d.capstone && <p className="mt-3"><span className="text-sm text-ink-soft">Capstone</span><br />{d.capstone.title}{d.capstone.description && <span className="block text-ink-soft">{d.capstone.description}</span>}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              {d.explained_at ? <Badge tone="brand">Explained it, {formatDate(d.explained_at)}</Badge>
+              {d.explained_at ? <Badge tone="good">Explained it, {formatDate(d.explained_at)}</Badge>
                 : <Button size="sm" variant="secondary" onClick={() => act(() => api.patch(`/admin/learners/${id}`, { explained: true }), "Confirmed")}>Confirm they explained it</Button>}
               {d.explanation_link && <a href={d.explanation_link} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand-700 hover:underline">Watch the recording</a>}
             </div>
           </Card>
           <Card className="p-5">
-            <h2 className="text-lg font-bold">Team notes</h2>
+            <h2 className="text-lg font-semibold">Team notes</h2>
             <p className="text-sm text-ink-soft">Only the team sees these. {first} can ask for a copy of what we keep about them, so write kindly.</p>
             <form className="mt-3 space-y-2" onSubmit={async (e) => { e.preventDefault(); setBusy(true); if (await act(() => api.post(`/admin/learners/${id}/notes`, { text: note }))) setNote(""); setBusy(false); }}>
               <TextArea rows={2} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} aria-label="New note" placeholder="Shares a laptop, free in the evenings" />

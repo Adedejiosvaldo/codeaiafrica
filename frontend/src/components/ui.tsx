@@ -113,10 +113,11 @@ export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivEle
 }
 
 export function Badge({ tone = "neutral", children, className }:
-  { tone?: "neutral" | "brand" | "sun" | "clay" | "ink"; children: ReactNode; className?: string }) {
+  { tone?: "neutral" | "brand" | "good" | "sun" | "clay" | "ink"; children: ReactNode; className?: string }) {
   const tones = {
     neutral: "bg-ink/5 text-ink-soft",
     brand: "bg-brand-50 text-brand-700 ring-1 ring-brand-100",
+    good: "bg-good-50 text-good-600 ring-1 ring-good-600/20",
     sun: "bg-sun-100 text-[#7a5300] ring-1 ring-sun-300/40",
     clay: "bg-clay-50 text-clay-700 ring-1 ring-clay-500/15",
     ink: "bg-ink text-white",
@@ -129,7 +130,7 @@ export function Badge({ tone = "neutral", children, className }:
 }
 
 export function StatusBadge({ status }: { status: Status }) {
-  const tone = { pending: "neutral", accepted: "brand", waitlisted: "sun", rejected: "clay" } as const;
+  const tone = { pending: "neutral", accepted: "good", waitlisted: "sun", rejected: "clay" } as const;
   return <Badge tone={tone[status]}>{STATUS[status]}</Badge>;
 }
 

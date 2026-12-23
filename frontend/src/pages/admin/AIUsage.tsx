@@ -26,7 +26,7 @@ export default function AIUsage() {
       <div className="flex flex-wrap gap-2">
         {([["chat", "Chat model"], ["embeddings", "Embeddings"], ["chunker", "Chunker"], ["backup", "Backup provider"]] as const).map(([k, label]) => (
           <span key={k} className={cx("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ring-1",
-            data.configured[k] ? "bg-brand-50 text-brand-700 ring-brand-100" : "bg-clay-50 text-clay-700 ring-clay-500/20")}>
+            data.configured[k] ? "bg-good-50 text-good-600 ring-good-600/20" : "bg-clay-50 text-clay-700 ring-clay-500/20")}>
             {data.configured[k] ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : <XCircle className="h-4 w-4" aria-hidden />}
             {label} {data.configured[k] ? "set up" : "not set up"}
           </span>
@@ -37,25 +37,25 @@ export default function AIUsage() {
       <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="p-5">
           <p className="text-sm font-medium text-ink-soft">Class budget today</p>
-          <p className="mt-2 font-display text-[34px] font-bold leading-none tabular-nums">{data.today.calls}<span className="text-xl text-ink-faint">/{data.limits.budget}</span></p>
+          <p className="mt-2 text-[34px] font-semibold leading-none tabular-nums">{data.today.calls}<span className="text-xl text-ink-faint">/{data.limits.budget}</span></p>
           <div className="mt-3 h-2 rounded-full bg-line"><div className={cx("h-2 rounded-full", pct > 85 ? "bg-clay-500" : "bg-brand-500")} style={{ width: `${pct}%` }} /></div>
           <p className="mt-2 text-xs text-ink-faint">Resets at midnight, Lagos time</p>
         </Card>
         <StatCard label="Per learner, per day" value={data.limits.per_learner} icon={<Cpu className="h-[18px] w-[18px]" />} sub={`Replies up to ${data.limits.max_tokens} tokens`} />
         <StatCard label="Failed calls today" value={data.today.errors} tone={data.today.errors ? "clay" : "ink"} icon={<AlertTriangle className="h-[18px] w-[18px]" />}
           sub={data.today.errors ? "Check the server logs if this keeps rising" : "All good"} />
-        <StatCard label="Chunker calls today" value={data.today.chunks} tone="sun" icon={<Scissors className="h-[18px] w-[18px]" />} sub="Free to run; not counted in the budget" />
+        <StatCard label="Chunker calls today" value={data.today.chunks} icon={<Scissors className="h-[18px] w-[18px]" />} sub="Free to run; not counted in the budget" />
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.5fr_1fr]">
         <Card className="p-5 sm:p-6">
-          <h2 className="text-lg font-bold">Calls, last 14 days</h2>
+          <h2 className="text-lg font-semibold">Calls, last 14 days</h2>
           {data.per_day.length ? (
             <div className="mt-5"><Bars height={180} data={data.per_day.map((d) => ({ label: d.day.slice(5), title: `${d.day} (${d.tokens.toLocaleString()} tokens)`, value: d.calls }))} /></div>
           ) : <EmptyState icon={<Cpu className="h-6 w-6" />} title="No AI calls yet">They'll show here once learners start the AI labs.</EmptyState>}
         </Card>
         <Card className="overflow-hidden">
-          <h2 className="px-5 pt-5 text-lg font-bold sm:px-6">Learners today</h2>
+          <h2 className="px-5 pt-5 text-lg font-semibold sm:px-6">Learners today</h2>
           {data.learners.length ? (
             <ul className="mt-3 divide-y divide-line">
               {data.learners.map((l) => (

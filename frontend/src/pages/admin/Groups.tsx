@@ -40,10 +40,10 @@ export default function Groups() {
         actions={waiting.length > 0 && <Button loading={busy} onClick={auto}><Users className="h-4 w-4" aria-hidden /> Put {waiting.length} {waiting.length === 1 ? "person" : "people"} in groups</Button>} />
       {data.learners.length === 0 ? <Card><EmptyState icon={<Users className="h-6 w-6" />} title="No learners yet">Accept applicants first.</EmptyState></Card> : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {waiting.length > 0 && <Card className="p-5"><h3 className="font-bold">No group yet</h3><ul className="mt-2 divide-y divide-line">{waiting.map(person)}</ul></Card>}
+          {waiting.length > 0 && <Card className="p-5"><h3 className="font-semibold">No group yet</h3><ul className="mt-2 divide-y divide-line">{waiting.map(person)}</ul></Card>}
           {numbers.map((n) => {
             const members = data.learners.filter((l) => l.group_no === n);
-            return <Card key={n} className="p-5"><h3 className="font-bold">Group {n} <span className="font-normal text-ink-soft">({members.length})</span></h3><ul className="mt-2 divide-y divide-line">{members.map(person)}</ul></Card>;
+            return <Card key={n} className="p-5"><h3 className="font-semibold">Group {n} <span className="font-normal text-ink-soft">({members.length})</span></h3><ul className="mt-2 divide-y divide-line">{members.map(person)}</ul></Card>;
           })}
         </div>
       )}

@@ -48,11 +48,11 @@ export default function Selection() {
       <PageHeader title="Selection"
         description={`Eligible applicants, highest score first. The top ${plan.cap} get places and the next ${plan.waitlist_size} go on the waitlist. Ties go to whoever applied first.`} />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {(["accepted", "waitlisted", "rejected", "pending"] as Status[]).map((s) => (
           <Card key={s} className="p-5">
             <p className="text-sm font-medium text-ink-soft">{s === "pending" ? "Held back (not scored)" : STATUS[s]}</p>
-            <p className="mt-1 font-display text-4xl font-bold tabular-nums">{plan.counts[s]}</p>
+            <p className="mt-1 text-4xl font-semibold tabular-nums">{plan.counts[s]}</p>
             {s === "accepted" && <p className="mt-1 text-sm text-ink-soft">of {plan.cap} places</p>}
           </Card>
         ))}
@@ -105,7 +105,7 @@ export default function Selection() {
                       <td className="px-5 py-3 tabular-nums text-ink-faint">{ranks[i] ?? "–"}</td>
                       <td className="px-3 py-3"><p className="font-semibold">{r.name}</p>
                         <p className="text-sm text-ink-soft">{r.reason || `${r.city}`}</p></td>
-                      <td className="px-3 py-3 text-center font-display font-bold tabular-nums">{r.eligible ? r.total_score : "–"}</td>
+                      <td className="px-3 py-3 text-center font-semibold tabular-nums">{r.eligible ? r.total_score : "–"}</td>
                       <td className="px-3 py-3"><StatusBadge status={r.status} /></td>
                       <td className="px-1 py-3 text-ink-faint">{r.changes && <ArrowRight className="h-4 w-4" aria-label="changes to" />}</td>
                       <td className="px-5 py-3">{r.changes ? <StatusBadge status={r.decision} /> : <Badge>No change</Badge>}</td>

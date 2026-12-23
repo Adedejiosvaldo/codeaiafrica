@@ -33,7 +33,7 @@ function Numbers() {
   return (
     <>
       <PageHeader title="Numbers" description={`Applications for ${data.cohort_name}.`}
-        actions={<Badge tone={data.applications_open ? "brand" : "neutral"} className="py-1.5 text-sm">Applications {data.applications_open ? "open" : "closed"}</Badge>} />
+        actions={<Badge tone={data.applications_open ? "good" : "neutral"} className="py-1.5 text-sm">Applications {data.applications_open ? "open" : "closed"}</Badge>} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Applications" value={a.total} icon={<ClipboardCheck className="h-[18px] w-[18px]" />}
           sub={`${a.eligible} eligible · ${a.never_coded} never coded`} />
@@ -48,7 +48,7 @@ function Numbers() {
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <Card className="p-5 sm:p-6">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-lg font-bold">Applications, last 30 days</h2>
+            <h2 className="text-lg font-semibold">Applications, last 30 days</h2>
             <span className="text-sm text-ink-soft">{a.per_day.reduce((s, d) => s + d.count, 0)} in total</span>
           </div>
           <div className="mt-5">
@@ -59,12 +59,12 @@ function Numbers() {
           </div>
         </Card>
         <Card className="p-5 sm:p-6">
-          <h2 className="text-lg font-bold">Decisions</h2>
+          <h2 className="text-lg font-semibold">Decisions</h2>
           <div className="mt-4 space-y-2.5">
             {(Object.keys(STATUS) as Status[]).map((s) => (
               <div key={s} className="flex items-center justify-between rounded-xl bg-paper px-4 py-3">
                 <span className="font-medium">{STATUS[s]}</span>
-                <span className="font-display text-xl font-bold tabular-nums">{a.by_status[s]}</span>
+                <span className="text-xl font-semibold tabular-nums">{a.by_status[s]}</span>
               </div>
             ))}
           </div>
@@ -76,11 +76,11 @@ function Numbers() {
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <Card className="p-5 sm:p-6">
-          <h2 className="mb-4 text-lg font-bold">Applicants' devices</h2>
+          <h2 className="mb-4 text-lg font-semibold">Applicants' devices</h2>
           <ShareList items={Object.keys(DEVICES).map((k) => ({ label: label(DEVICES, k), value: a.by_device[k] ?? 0 }))} />
         </Card>
         <Card className="p-5 sm:p-6">
-          <h2 className="mb-4 text-lg font-bold">Who's applying</h2>
+          <h2 className="mb-4 text-lg font-semibold">Who's applying</h2>
           <ShareList items={Object.keys(OCCUPATIONS).map((k) => ({ label: label(OCCUPATIONS, k), value: a.by_occupation[k] ?? 0 }))} />
         </Card>
       </div>

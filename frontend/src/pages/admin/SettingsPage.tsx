@@ -63,7 +63,7 @@ function CourseSettings() {
       <form onSubmit={save}>
         <Card className="divide-y divide-line">
           <section className="space-y-5 p-5 sm:p-6">
-            <h2 className="text-lg font-bold">Applications</h2>
+            <h2 className="text-lg font-semibold">Applications</h2>
             <Toggle label="Applications are open" hint="When off, the site shows the waitlist instead of the form."
               checked={form.applications_open} onChange={(v) => set("applications_open", v)} />
             <div className="grid gap-5 sm:grid-cols-2">
@@ -76,7 +76,7 @@ function CourseSettings() {
             </div>
           </section>
           <section className="space-y-5 p-5 sm:p-6">
-            <h2 className="text-lg font-bold">Selection and completion</h2>
+            <h2 className="text-lg font-semibold">Selection and completion</h2>
             <div className="grid gap-5 sm:grid-cols-3">
               <Field label="Places" htmlFor="cap">{num("cap")}</Field>
               <Field label="Waitlist size" htmlFor="waitlist_size">{num("waitlist_size")}</Field>
@@ -84,7 +84,7 @@ function CourseSettings() {
             </div>
           </section>
           <section className="space-y-5 p-5 sm:p-6">
-            <h2 className="text-lg font-bold">Course</h2>
+            <h2 className="text-lg font-semibold">Course</h2>
             <Toggle label="Learners type their own code until week 9" hint="Blocks pasting from outside the lab. They can still copy from the lab and from their own code."
               checked={form.block_paste} onChange={(v) => set("block_paste", v)} />
             <Toggle label="Send reminders" hint="Emails learners who haven't started the week's lab by Wednesday, once a week at most. Needs email to be set up."
@@ -144,7 +144,7 @@ function PasswordCard() {
   }
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="text-lg font-bold">Change your password</h2>
+      <h2 className="text-lg font-semibold">Change your password</h2>
       <form onSubmit={submit} className="mt-4 space-y-4">
         <Field label="Current password" htmlFor="cur"><TextInput id="cur" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} /></Field>
         <Field label="New password" htmlFor="new" hint="At least 10 characters."><TextInput id="new" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} /></Field>
@@ -176,7 +176,7 @@ function TeamCard({ isAdmin, myEmail }: { isAdmin: boolean; myEmail: string }) {
   }
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="text-lg font-bold">Team</h2>
+      <h2 className="text-lg font-semibold">Team</h2>
       <p className="text-sm text-ink-soft">Admins can do everything. TAs can review and score applications, see learners, mark attendance and give feedback.</p>
       <ul className="mt-3 divide-y divide-line">
         {data?.map((m) => (
@@ -196,7 +196,7 @@ function TeamCard({ isAdmin, myEmail }: { isAdmin: boolean; myEmail: string }) {
                   <Trash2 className="h-4 w-4" />
                 </button>
               </span>
-            ) : <Badge>{m.role === "ta" ? "TA" : "Admin"}{m.email === myEmail ? " (you)" : ""}</Badge>}
+            ) : <Badge className="shrink-0 whitespace-nowrap">{m.role === "ta" ? "TA" : "Admin"}{m.email === myEmail ? " (you)" : ""}</Badge>}
           </li>
         ))}
       </ul>
@@ -227,7 +227,7 @@ function ActivityLog() {
   return (
     <Card className="overflow-hidden">
       <div className="px-5 pt-5 sm:px-6">
-        <h2 className="text-lg font-bold">Activity log</h2>
+        <h2 className="text-lg font-semibold">Activity log</h2>
         <p className="text-sm text-ink-soft">Who did what, newest first. Useful for data-protection questions.</p>
       </div>
       <ul className="mt-3 max-h-[70dvh] divide-y divide-line overflow-y-auto overscroll-contain">

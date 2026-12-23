@@ -46,7 +46,7 @@ export default function Progress() {
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
           <TextInput placeholder="Search learners" value={q} onChange={(e) => setQ(e.target.value)} className="h-10 pl-10 text-[15px]" aria-label="Search learners" />
         </div>
-        <div className="flex gap-1 rounded-full bg-card p-1 ring-1 ring-line">
+        <div className="flex gap-1 rounded-xl bg-card p-1 ring-1 ring-line">
           {(["name", "progress"] as const).map((s) => (
             <button key={s} onClick={() => setSort(s)} className={cx("rounded-full px-3.5 py-1.5 text-sm font-semibold",
               sort === s ? "bg-ink text-white" : "text-ink-soft")}>{s === "name" ? "A–Z" : "Least done first"}</button>
@@ -79,19 +79,19 @@ export default function Progress() {
                       <td className="sticky left-0 bg-card px-5 py-3">
                         <Link to={`/admin/learners/${l.id}`} className="font-semibold hover:underline">{l.name}</Link>
                         <p className="text-xs text-ink-soft">Last active {formatDate(l.last_activity)} · {l.attended} session{l.attended === 1 ? "" : "s"}{l.group_no ? ` · Group ${l.group_no}` : ""}</p>
-                        {l.capstone && <p className="max-w-[220px] truncate text-xs text-brand-700" title={l.capstone}>{l.capstone}</p>}
+                        {l.capstone && <p className="max-w-[220px] truncate text-xs text-ink-soft" title={l.capstone}>{l.capstone}</p>}
                       </td>
                       {data.weeks.map((w) => (
                         <td key={w.week} className="px-0 py-3 text-center">
                           <span className={cx("mx-auto grid h-6 w-6 place-items-center rounded-md",
-                            l.weeks_done.includes(w.week) ? "bg-brand-500 text-white" : "bg-line/70")}
+                            l.weeks_done.includes(w.week) ? "bg-good-600 text-white" : "bg-line/70")}
                             title={`Week ${w.week}: ${l.weeks_done.includes(w.week) ? "done" : "not yet"}`}>
                             {l.weeks_done.includes(w.week) && <Check className="h-3.5 w-3.5" aria-hidden />}
                           </span>
                         </td>
                       ))}
                       <td className="px-3 py-3 text-center">
-                        <Badge tone={ok ? "brand" : "neutral"}>{l.labs_done}/{l.labs_required}</Badge>
+                        <Badge tone={ok ? "good" : "neutral"}>{l.labs_done}/{l.labs_required}</Badge>
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 text-center text-sm tabular-nums text-ink-soft">
                         {l.pre_score ?? "–"} <ArrowRight className="inline h-3 w-3 align-[-1px]" aria-label="to" /> <b className="text-ink">{l.post_score ?? "–"}</b>

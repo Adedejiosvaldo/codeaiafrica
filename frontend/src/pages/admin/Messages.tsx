@@ -66,7 +66,7 @@ export default function Messages() {
             onClick={() => act("links", "/admin/messages/learner-links", {}, `Email all ${status.learners} learners their link?`)}>Send links</Button>} />
         <Card className="flex flex-col p-5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><UserPlus className="h-5 w-5" aria-hidden /></span>
-          <h2 className="mt-3 text-lg font-bold">Applications are open</h2>
+          <h2 className="mt-3 text-lg font-semibold">Applications are open</h2>
           <p className="mt-1 text-sm text-ink-soft">Tells everyone on the waitlist that applications are open, with the apply link.</p>
           <TextArea rows={2} className="mt-3 text-sm" placeholder="Optional extra line, e.g. a live Q&A date" value={extra} onChange={(e) => setExtra(e.target.value)} aria-label="Extra line" />
           <p className="mt-2 text-xs text-ink-faint">{status.waitlist} people on the waitlist</p>
@@ -89,7 +89,7 @@ export default function Messages() {
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1.2fr]">
         <Card className="p-5 sm:p-6">
-          <div className="flex items-center gap-2"><Megaphone className="h-5 w-5 text-brand-600" aria-hidden /><h2 className="text-lg font-bold">New announcement</h2></div>
+          <div className="flex items-center gap-2"><Megaphone className="h-5 w-5 text-brand-600" aria-hidden /><h2 className="text-lg font-semibold">New announcement</h2></div>
           <p className="mt-1 text-sm text-ink-soft">Shows at the top of every learner's dashboard.</p>
           <form onSubmit={publish} className="mt-4 space-y-4">
             <Field label="Title" htmlFor="ann-title"><TextInput id="ann-title" maxLength={160} value={post.title} onChange={(e) => setPost({ ...post, title: e.target.value })} /></Field>
@@ -99,7 +99,7 @@ export default function Messages() {
           </form>
         </Card>
         <Card className="overflow-hidden">
-          <h2 className="px-5 pt-5 text-lg font-bold sm:px-6">Posted</h2>
+          <h2 className="px-5 pt-5 text-lg font-semibold sm:px-6">Posted</h2>
           {!posts.data?.length ? <p className="px-6 pb-6 pt-2 text-sm text-ink-faint">No announcements yet.</p> : (
             <ul className="mt-3 divide-y divide-line">
               {posts.data.map((p) => (
@@ -131,7 +131,7 @@ function Action({ icon, title, body, count, button }: { icon: ReactNode; title: 
   return (
     <Card className="flex flex-col p-5">
       <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-700">{icon}</span>
-      <h2 className="mt-3 text-lg font-bold">{title}</h2>
+      <h2 className="mt-3 text-lg font-semibold">{title}</h2>
       <p className="mt-1 flex-1 text-sm text-ink-soft">{body}</p>
       <p className="mt-3 text-xs text-ink-faint">{count}</p>
       <div className="mt-3">{button}</div>

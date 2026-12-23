@@ -22,6 +22,10 @@
   --color-brand-700: #0b5d3b;
   --color-brand-900: #0a2e1f;
 
+  /* Done, accepted, working. The only meaning green has. */
+  --color-good-50: #f0faf4;
+  --color-good-600: #16794a;
+
   --color-sun-100: #fdf1d3;
   --color-sun-300: #f6c453;
   --color-sun-500: #e0a21c;
@@ -77,9 +81,9 @@
 .akada-t2 { margin-left: 0.05em; }
 .akada-t2::after { background-size: 166% 100%; background-position: 100% 0; }
 
-/* ------------------------------------------------------------------ public site design system
-   PublicLayout sets .akada-ui. It points the shared theme colours at the new palette, so shared controls
-   (inputs, choices, cards, buttons) match the homepage without touching the learner area or admin. */
+/* ------------------------------------------------------------------ design system
+   The public site, learner area and team dashboard set .akada-ui. It points the shared theme colours at the new palette, so shared controls
+   (inputs, choices, cards, buttons) match everywhere. */
 .akada-ui {
   --color-ink: #111315;
   --color-ink-soft: #5d636c;
@@ -109,5 +113,5 @@
 }
 .akada-ui { background: #ffffff; color: #111315; }
 .akada-ui h1, .akada-ui h2, .akada-ui h3 { letter-spacing: -0.03em; }
-/* Buttons are squared-off on the public site (the shared Button is a pill) */
-.akada-ui a.rounded-full, .akada-ui button.rounded-full { border-radius: 8px; }
+/* Buttons are squared-off (the shared Button is a pill) */
+.akada-ui a.rounded-full, .akada-ui button.rounded-full:not([role="switch"]) { border-radius: 8px; }

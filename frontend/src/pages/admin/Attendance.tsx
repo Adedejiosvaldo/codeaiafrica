@@ -29,7 +29,7 @@ export default function Attendance({ start = 1 }: { start?: number }) {
   return (
     <>
       <PageHeader title="Attendance" description="Tick who joined each Saturday session." />
-      <div className="-mx-1 mb-4 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+      <div className="-mx-1 mb-4 flex gap-1 overflow-x-auto p-1 [scrollbar-width:none]">
         {Array.from({ length: 12 }, (_, i) => i + 1).map((w) => (
           <button key={w} onClick={() => setWeek(w)} className={cx("h-9 min-w-9 shrink-0 rounded-full px-3 text-sm font-semibold transition-[background-color,color] duration-150",
             week === w ? "bg-ink text-white" : "bg-card text-ink-soft ring-1 ring-line hover:text-ink")}>W{w}</button>
@@ -56,7 +56,7 @@ export default function Attendance({ start = 1 }: { start?: number }) {
                   <button role="checkbox" aria-checked={on} onClick={() => toggle(r.learner_id)}
                     className="flex w-full items-center gap-3 px-5 py-3 text-left transition-[background-color] duration-150 hover:bg-paper">
                     <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 transition-[background-color,border-color] duration-150",
-                      on ? "border-brand-600 bg-brand-600 text-white" : "border-line-strong")}>{on && <Check className="h-4 w-4" aria-hidden />}</span>
+                      on ? "border-good-600 bg-good-600 text-white" : "border-line-strong")}>{on && <Check className="h-4 w-4" aria-hidden />}</span>
                     <span className="truncate font-medium">{r.name}</span>
                   </button>
                 </li>

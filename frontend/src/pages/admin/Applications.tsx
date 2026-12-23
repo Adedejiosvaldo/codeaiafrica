@@ -56,7 +56,7 @@ export default function Applications() {
         actions={<AButton href="/api/admin/export/applications.csv" variant="secondary"><Download className="h-4 w-4" aria-hidden /> Export CSV</AButton>} />
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+        <div className="-mx-1 flex gap-1 overflow-x-auto p-1 [scrollbar-width:none]">
           {FILTERS.map((f) => (
             <button key={f.key} onClick={() => setParams(f.key === "all" ? {} : { filter: f.key })}
               className={cx("flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors",
@@ -139,7 +139,7 @@ export default function Applications() {
 function ScorePill({ row }: { row: AppRow }) {
   if (!row.eligible) return <Badge tone="clay">Not eligible</Badge>;
   return (
-    <span className={cx("inline-flex min-w-12 items-baseline justify-center gap-0.5 rounded-full px-2.5 py-1 font-display font-bold tabular-nums",
+    <span className={cx("inline-flex min-w-12 items-baseline justify-center gap-0.5 rounded-full px-2.5 py-1 font-semibold tabular-nums",
       row.q9_score === null ? "bg-sun-100 text-[#7a5300]" : "bg-brand-50 text-brand-700")}
       title={row.q9_score === null ? "Problem answer not scored yet" : undefined}>
       {row.total_score}<span className="text-xs font-semibold opacity-60">{row.q9_score === null ? "+?" : "/10"}</span>
@@ -204,7 +204,7 @@ function ReviewDrawer({ id, onClose, onSaved, onNext, hasNext, onDeleted }:
             <div>
               <div className="flex flex-wrap items-center gap-2"><StatusBadge status={data.status} />
                 {!data.eligible && <Badge tone="clay">{!data.is_adult ? "Under 18" : "Won't commit to 9 labs"}</Badge>}</div>
-              <h2 className="mt-2 text-2xl font-bold">{data.name}</h2>
+              <h2 className="mt-2 text-2xl font-semibold">{data.name}</h2>
               <p className="text-ink-soft">{data.city}, {data.country} · {label(OCCUPATIONS, data.occupation)}</p>
               <p className="mt-1 text-sm text-ink-soft">{data.email} · {data.whatsapp}</p>
             </div>
@@ -218,7 +218,7 @@ function ReviewDrawer({ id, onClose, onSaved, onNext, hasNext, onDeleted }:
                 <div className="mt-3 grid grid-cols-4 gap-2">
                   {[0, 1, 2, 3].map((n) => (
                     <button key={n} onClick={() => save({ q9_score: n }, "score")} disabled={busy === "score"}
-                      className={cx("h-12 rounded-xl border font-display text-xl font-bold transition-[border-color,background-color,color,box-shadow,scale] duration-150 ease-out", PRESS,
+                      className={cx("h-12 rounded-xl border text-xl font-semibold transition-[border-color,background-color,color,box-shadow,scale] duration-150 ease-out", PRESS,
                         data.q9_score === n ? "border-brand-600 bg-brand-600 text-white shadow-soft" : "border-line-strong bg-card hover:border-brand-500")}>
                       {n}
                     </button>
@@ -229,8 +229,8 @@ function ReviewDrawer({ id, onClose, onSaved, onNext, hasNext, onDeleted }:
 
             <div>
               <div className="flex items-baseline justify-between">
-                <h3 className="font-bold">Score breakdown</h3>
-                <p className="font-display text-2xl font-bold">{data.total_score}<span className="text-base text-ink-faint">/10</span></p>
+                <h3 className="font-semibold">Score breakdown</h3>
+                <p className="text-2xl font-semibold">{data.total_score}<span className="text-base text-ink-faint">/10</span></p>
               </div>
               <dl className="mt-2 divide-y divide-line rounded-xl border border-line bg-card text-[15px]">
                 {[
@@ -251,7 +251,7 @@ function ReviewDrawer({ id, onClose, onSaved, onNext, hasNext, onDeleted }:
             </div>
 
             <div>
-              <label htmlFor="note" className="font-bold">Reviewer note</label>
+              <label htmlFor="note" className="font-semibold">Reviewer note</label>
               <TextArea id="note" rows={3} className="mt-2" placeholder="Only the team sees this." value={note} onChange={(e) => setNote(e.target.value)} />
               {note !== data.reviewer_note && (
                 <Button size="sm" variant="secondary" className="mt-2" loading={busy === "note"} onClick={() => save({ reviewer_note: note }, "note")}>Save note</Button>
@@ -259,7 +259,7 @@ function ReviewDrawer({ id, onClose, onSaved, onNext, hasNext, onDeleted }:
             </div>
 
             <div>
-              <h3 className="font-bold">Decision</h3>
+              <h3 className="font-semibold">Decision</h3>
               <p className="text-sm text-ink-soft">{isAdmin ? "Usually set by running selection. Change it here for one person." : "Only an admin can change decisions. You can score and add notes."}</p>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {(Object.keys(STATUS) as Status[]).map((s) => (
@@ -287,7 +287,7 @@ function ReviewDrawer({ id, onClose, onSaved, onNext, hasNext, onDeleted }:
             <p className="text-xs text-ink-faint">Applied {formatDate(data.created_at, true)}{data.reviewed_at && ` · scored ${formatDate(data.reviewed_at, true)}`}</p>
             {isAdmin && (
               <div className="border-t border-line pt-5">
-                <h3 className="font-bold">Delete this person's data</h3>
+                <h3 className="font-semibold">Delete this person's data</h3>
                 <p className="text-sm text-ink-soft">For data-deletion requests. Removes the application and any course progress. This can't be undone.</p>
                 <Button size="sm" variant="danger" className="mt-3" loading={busy === "delete"} onClick={async () => {
                   if (!confirm(`Permanently delete ${data.name}'s application and course data?`)) return;
