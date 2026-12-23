@@ -1,16 +1,50 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { Award, Lock, Printer } from "lucide-react";
 import { useLearner } from "../../components/LearnerLayout";
-import { Button, Card, ErrorState, LinkButton, Logo, PageLoader } from "../../components/ui";
+import { Button, Card, ErrorState, Field, LinkButton, Logo, PageLoader, TextInput, useToast } from "../../components/ui";
 import { useApi } from "../../lib/useApi";
+import { ApiError, api } from "../../lib/api";
 
 type Cert = {
   name: string; cohort: string; labs_done: number; labs_required: number; available: boolean; reason?: string;
   code?: string; issued_at?: string; capstone?: string | null; verify_url?: string;
+  needs_explanation?: boolean; explanation_link?: string;
 };
+
+function Explanation({ token, link, onSaved }: { token: string; link: string; onSaved: () => void }) {
+  const toast = useToast();
+  const [value, setValue] = useState(link);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try { const r = await api.put<{ message: string }>(`/learner/${token}/explanation`, { link: value }); toast(r.message); setError(""); onSaved(); }
+    catch (err) { setError((err as ApiError).message); } finally { setBusy(false); }
+  }
+  return (
+    <Card className="mt-8 p-5 text-left sm:p-6">
+      <h2 className="text-lg font-medium">Explain your agent</h2>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-[16px] text-ink-soft">
+        <li>What happens from the moment someone sends a message until they get a reply?</li>
+        <li>What stops it from doing something it shouldn't?</li>
+        <li>What would you improve next?</li>
+      </ul>
+      <p className="mt-3 text-[16px] text-ink-soft">Record your screen or your face, or do it live with someone on the team. English or Pidgin is fine.</p>
+      <form onSubmit={save} className="mt-5 space-y-3">
+        <Field label="Link to your recording" htmlFor="exp" error={error} hint="YouTube (unlisted), Google Drive or Loom. Make sure anyone with the link can watch.">
+          <TextInput id="exp" type="url" inputMode="url" placeholder="https://" value={value} onChange={(e) => setValue(e.target.value)} invalid={!!error} />
+        </Field>
+        <Button type="submit" loading={busy} disabled={!value.trim() || value === link}>{link ? "Change my link" : "Send my link"}</Button>
+      </form>
+    </Card>
+  );
+}
 
 export default function CertificatePage() {
   const { token } = useLearner();
-  const { data, error } = useApi<Cert>(`/learner/${token}/certificate`);
+  const { data, error, reload } = useApi<Cert>(`/learner/${token}/certificate`);
   if (error) return <ErrorState message={error.message} />;
   if (!data) return <PageLoader />;
 
@@ -21,7 +55,8 @@ export default function CertificatePage() {
         <h1 className="mt-4 text-3xl font-bold">Your certificate</h1>
         <p className="mt-2 text-lg text-ink-soft">{data.reason}</p>
         <p className="mt-1 text-sm text-ink-faint">{data.labs_done} of {data.labs_required} labs done</p>
-        <LinkButton to={`/learn/${token}/path`} variant="secondary" className="mt-6">See your learning path</LinkButton>
+        {data.needs_explanation ? <Explanation token={token} link={data.explanation_link ?? ""} onSaved={reload} />
+          : <LinkButton to={`/learn/${token}/path`} variant="secondary" className="mt-6">See your learning path</LinkButton>}
       </div>
     );
   }

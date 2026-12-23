@@ -33,8 +33,7 @@ export function SubmitForm({ week, token, onDone }: { week: LearnerWeek; token: 
   if (week.kind === "lab") {
     return (
       <p className="text-[14px] leading-relaxed text-[#5d636c]">
-        {week.interactive ? "Pass every step of the lab and this week is done. There's nothing to paste here."
-          : "This week's lab is on the way. When it's ready, passing every step completes the week."}
+        Pass every core step of the lab and this week is done. There's nothing to submit here.
       </p>
     );
   }

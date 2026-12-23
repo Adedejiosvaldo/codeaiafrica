@@ -27,8 +27,11 @@ export interface Week {
 export interface LearnerWeek extends Week {
   done: boolean;
   interactive: boolean;
-  /** Passing every step of the interactive lab submits the week (false for week 6, which has a part 2) */
-  lab_submits: boolean;
+  /** Written steps for the weeks without a lab (10 to 12) */
+  guide: { title: string; body: string }[];
+  recap_score: number | null;
+  recording_url: string;
+  summary: string;
   reflection: { text: string; feedback: string; feedback_by: string; feedback_at: string | null } | null;
   value: string | null;
   submitted_at: string | null;
@@ -60,7 +63,17 @@ export interface LearnerDashboard {
   session_time: string;
   attended: number[];
   capstone: { brief: string; title: string; description: string; public: boolean } | null;
-  certificate: { eligible: boolean; open: boolean };
+  certificate: { eligible: boolean; open: boolean; explanation_required: boolean; explained: boolean; explanation_link: string };
+  agent: {
+    theme: string; theme_label: string; name: string; can_change_theme: boolean;
+    themes: { id: string; label: string; blurb: string; agent_name: string }[];
+    abilities: { week: number; text: string; unlocked: boolean }[];
+  };
+  group: { number: number; names: string[]; size: number; finished_this_week: number } | null;
+  streak: { weeks: number; passes_left: number; this_week: boolean };
+  community_link: string;
+  problem: string;
+  ask_follow_up: boolean;
   announcements: { id: number; title: string; body: string; author: string; created_at: string }[];
 }
 
@@ -149,6 +162,8 @@ export interface LearnerRow {
   pre_score: number | null;
   post_score: number | null;
   last_activity: string | null;
+  group_no: number | null;
+  agent_name: string;
 }
 
 export interface SettingsData {
@@ -165,6 +180,10 @@ export interface SettingsData {
   session_link: string;
   session_time: string;
   certificates_open: boolean;
+  explanation_required: boolean;
+  block_paste: boolean;
+  nudges_on: boolean;
+  community_link: string;
 }
 
 export type AdminMe = { email: string; name: string; role: "admin" | "ta" };

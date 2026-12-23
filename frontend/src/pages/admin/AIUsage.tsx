@@ -7,7 +7,7 @@ import { useApi } from "../../lib/useApi";
 type Usage = {
   today: { day: string; calls: number; tokens: number; errors: number; chunks: number };
   limits: { per_learner: number; budget: number; max_tokens: number };
-  configured: { chat: boolean; embeddings: boolean; chunker: boolean };
+  configured: { chat: boolean; embeddings: boolean; chunker: boolean; backup: boolean };
   models: string[];
   per_day: { day: string; calls: number; tokens: number }[];
   learners: { name: string; calls: number }[];
@@ -24,7 +24,7 @@ export default function AIUsage() {
       <PageHeader title="AI usage" description="Calls learners make to AI models in the interactive labs, through the server's key. Limits are set in the server's .env file." />
 
       <div className="flex flex-wrap gap-2">
-        {([["chat", "Chat model"], ["embeddings", "Embeddings"], ["chunker", "Chunker"]] as const).map(([k, label]) => (
+        {([["chat", "Chat model"], ["embeddings", "Embeddings"], ["chunker", "Chunker"], ["backup", "Backup provider"]] as const).map(([k, label]) => (
           <span key={k} className={cx("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ring-1",
             data.configured[k] ? "bg-brand-50 text-brand-700 ring-brand-100" : "bg-clay-50 text-clay-700 ring-clay-500/20")}>
             {data.configured[k] ? <CheckCircle2 className="h-4 w-4" aria-hidden /> : <XCircle className="h-4 w-4" aria-hidden />}

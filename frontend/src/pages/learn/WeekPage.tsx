@@ -1,32 +1,19 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Circle, Clock, Laptop, Lock, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Circle, Clock, Download, Laptop, Lock, Play, Video } from "lucide-react";
 import { useLearner } from "../../components/LearnerLayout";
 import { STATUS_LABEL, SubmitForm } from "../../components/learner-widgets";
 import { CapstoneCard, ReflectionCard } from "../../components/week-extras";
-import { Badge, Card, LinkButton } from "../../components/ui";
+import { Markdown } from "../../lab/Markdown";
+import { AButton, Badge, Card, LinkButton } from "../../components/ui";
 import { formatDate } from "../../lib/labels";
 import { hours, prettyDate, weekStatus } from "../../lib/learner";
 
-const HOW_TO: Record<"lab" | "link" | "code", string[]> = {
-  lab: [
-    "Join Saturday's live session, where we build the first piece together.",
-    "Open the lab. Python runs in your browser, nothing to install.",
-    "Work through each step. Check says PASS or tells you what to fix.",
-    "Pass the last step and the week is done.",
-  ],
-  code: [
-    "Open the notebook and put the email you applied with in the first cell.",
-    "Work through each exercise until every check prints PASS.",
-    "Run the last cell to get your completion code.",
-    "Paste the code here and submit.",
-  ],
-  link: [
-    "Open the guide and follow it step by step.",
-    "Share or publish your work so others can see it.",
-    "Copy the link to it.",
-    "Paste the link here and submit.",
-  ],
-};
+const LAB_STEPS = [
+  "Open the lab. Each step takes a few minutes, and you can stop and carry on later.",
+  "Try first, then use the hint, the helper or your group.",
+  "Pass every core step and the week is done.",
+  "Join Saturday's live session for an overview of the next topic.",
+];
 
 export default function WeekPage() {
   const { n = "1" } = useParams();
@@ -79,19 +66,32 @@ export default function WeekPage() {
               ))}
             </ul>
           </Card>
-          <Card className="p-5 sm:p-6">
+          {week.guide.map((g, i) => (
+            <Card key={g.title} className="p-5 sm:p-6">
+              <h2 className="text-lg font-medium tracking-[-0.01em]">{i + 1}. {g.title}</h2>
+              <Markdown text={g.body} className="mt-3 text-[16px] text-ink-soft" />
+            </Card>
+          ))}
+          {(week.recording_url || week.summary) && (
+            <Card className="p-5 sm:p-6">
+              <h2 className="text-lg font-medium tracking-[-0.01em]">Saturday's session</h2>
+              {week.summary && <Markdown text={week.summary} className="mt-3 text-[16px] text-ink-soft" />}
+              {week.recording_url && <AButton href={week.recording_url} target="_blank" rel="noopener noreferrer" variant="secondary" className="mt-4"><Video className="h-4 w-4" aria-hidden /> Watch the recording</AButton>}
+            </Card>
+          )}
+          {week.interactive && <Card className="p-5 sm:p-6">
             <h2 className="text-lg font-medium tracking-[-0.01em]">How to finish this week</h2>
             <ol className="mt-4 space-y-4">
-              {HOW_TO[week.kind].map((step, i) => (
+              {LAB_STEPS.map((step, i) => (
                 <li key={step} className="flex gap-3">
                   <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-sm font-medium text-ink ring-1 ring-line">{i + 1}</span>
                   <span className="pt-0.5 text-ink-soft">{step}</span>
                 </li>
               ))}
             </ol>
-          </Card>
+          </Card>}
           {week.week === 9 && <CapstoneCard data={data} token={token} onSaved={reload} />}
-          {week.week !== 12 && <ReflectionCard key={week.week} week={week} token={token} onSaved={reload} />}
+          {(week.week === 10 || week.week === 11 || week.reflection) && <ReflectionCard key={week.week} week={week} token={token} onSaved={reload} />}
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
@@ -103,16 +103,16 @@ export default function WeekPage() {
                 </LinkButton>
                 <p className="mt-2 text-center text-xs text-ink-faint">Step by step, with Python running in your browser.</p>
               </>
-            ) : week.kind === "lab" ? (
-              <p className="rounded-lg border border-[#e6e8eb] px-4 py-3 text-[14px] text-[#5d636c]">This week's lab is on the way. It'll be here before the live session.</p>
+            ) : week.week >= 10 ? (
+              <LinkButton to={`${base}/agent`} size="lg" variant="secondary" className="w-full"><Download className="h-4 w-4" aria-hidden /> Get my agent's code</LinkButton>
             ) : null}
             {status === "upcoming" && (
               <p className="mt-3 flex items-center gap-2 rounded-xl bg-paper px-3 py-2.5 text-sm text-ink-soft">
                 <Lock className="h-4 w-4 shrink-0" aria-hidden /> This week hasn't started yet. You can look ahead.
               </p>
             )}
-            <div className={week.interactive || week.kind === "lab" ? "mt-5 border-t border-line pt-5" : ""}>
-              {week.done && week.value && (
+            <div className="mt-5 border-t border-line pt-5">
+              {week.done && week.value && !week.interactive && (
                 <div className="mb-4 rounded-xl bg-brand-50 px-3.5 py-3 text-sm">
                   <p className="flex items-center gap-1.5 font-medium text-[#16794a]"><CheckCircle2 className="h-4 w-4" aria-hidden /> Submitted {formatDate(week.submitted_at)}</p>
                   <p className="mt-1 font-mono text-ink [overflow-wrap:anywhere]">{week.value}</p>

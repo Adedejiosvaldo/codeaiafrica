@@ -66,7 +66,7 @@ export default function Selection() {
             <span className="block font-semibold">Include people whose problem answer isn't scored</span>
             <span className="block text-sm text-ink-soft">
               {held ? `${held} people are held back until they're scored. ` : ""}Unscored answers count as 0.
-              {held > 0 && !includeUnscored && <> <Link to="/admin/applications?filter=unscored" className="font-semibold text-brand-700 hover:underline">Score them first</Link>.</>}
+              {held > 0 && !includeUnscored && <> <Link to="/admin/admissions?filter=unscored" className="font-semibold text-brand-700 hover:underline">Score them first</Link>.</>}
             </span>
           </span>
         </label>

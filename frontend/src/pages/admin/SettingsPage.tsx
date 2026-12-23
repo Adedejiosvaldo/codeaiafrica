@@ -2,15 +2,34 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Trash2 } from "lucide-react";
 import { PageHeader, useAdmin } from "../../components/AdminLayout";
+import { Tabs } from "../../components/Tabs";
 import { Badge, Button, Card, ErrorState, Field, PageLoader, PRESS, TextInput, Toggle, cx, useToast } from "../../components/ui";
 import { ApiError, api } from "../../lib/api";
 import { formatDate } from "../../lib/labels";
 import type { SettingsData } from "../../lib/types";
 import { useApi } from "../../lib/useApi";
+import AIUsage from "./AIUsage";
 
 export default function SettingsPage() {
   const me = useAdmin();
   const isAdmin = me.role === "admin";
+  const account = { key: "account", label: "Your account", content: () => <div className="max-w-xl"><PasswordCard /></div> };
+  return (
+    <>
+      <PageHeader title="Settings" />
+      <Tabs label="Settings" tabs={isAdmin ? [
+        { key: "course", label: "Course", content: () => <CourseSettings /> },
+        { key: "team", label: "Team", content: () => <div className="max-w-2xl"><TeamCard isAdmin={isAdmin} myEmail={me.email} /></div> },
+        { key: "ai", label: "AI usage", content: () => <AIUsage /> },
+        { key: "log", label: "Activity log", content: () => <ActivityLog /> },
+        account,
+      ] : [account, { key: "team", label: "Team", content: () => <div className="max-w-2xl"><TeamCard isAdmin={false} myEmail={me.email} /></div> }]} />
+    </>
+  );
+}
+
+function CourseSettings() {
+  const isAdmin = useAdmin().role === "admin";
   const { data, error } = useApi<SettingsData>("/admin/settings");
   const [form, setForm] = useState<SettingsData | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,7 +60,6 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Programme settings, your password, and who's on the team." />
       <form onSubmit={save}>
         <Card className="divide-y divide-line">
           <section className="space-y-5 p-5 sm:p-6">
@@ -67,11 +85,20 @@ export default function SettingsPage() {
           </section>
           <section className="space-y-5 p-5 sm:p-6">
             <h2 className="text-lg font-bold">Course</h2>
+            <Toggle label="Learners type their own code until week 9" hint="Blocks pasting from outside the lab. They can still copy from the lab and from their own code."
+              checked={form.block_paste} onChange={(v) => set("block_paste", v)} />
+            <Toggle label="Send reminders" hint="Emails learners who haven't started the week's lab by Wednesday, once a week at most. Needs email to be set up."
+              checked={form.nudges_on} onChange={(v) => set("nudges_on", v)} />
             <Toggle label="Final quiz is open" hint="Turn on in week 12 so learners can take the end-of-course quiz."
               checked={form.post_quiz_open} onChange={(v) => set("post_quiz_open", v)} />
             <Toggle label="Certificates are available" hint="Turn on at demo day. Learners who've done enough labs can then print their certificate."
               checked={form.certificates_open} onChange={(v) => set("certificates_open", v)} />
+            <Toggle label="Ask for a 2-minute explanation" hint="Before the certificate, learners explain how their agent works in a short recording or a call, and someone on the team confirms it."
+              checked={form.explanation_required} onChange={(v) => set("explanation_required", v)} />
             <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="Community chat link" htmlFor="community_link" hint="WhatsApp, Telegram or Discord invite. Only learners see it.">
+                <TextInput id="community_link" type="url" placeholder="https://" value={form.community_link} onChange={(e) => set("community_link", e.target.value)} />
+              </Field>
               <Field label="First live session (week 1)" htmlFor="start_date" hint="Learners see the current week and next session from this.">
                 <TextInput id="start_date" type="date" value={form.start_date} onChange={(e) => set("start_date", e.target.value)} />
               </Field>
@@ -95,11 +122,6 @@ export default function SettingsPage() {
           </div>
         </Card>
       </form>
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <PasswordCard />
-        <TeamCard isAdmin={isAdmin} myEmail={me.email} />
-      </div>
-      {isAdmin && <ActivityLog />}
     </>
   );
 }
@@ -203,12 +225,12 @@ function TeamCard({ isAdmin, myEmail }: { isAdmin: boolean; myEmail: string }) {
 function ActivityLog() {
   const { data } = useApi<{ id: number; who: string; action: string; detail: string; at: string }[]>("/admin/audit");
   return (
-    <Card className="mt-6 overflow-hidden">
+    <Card className="overflow-hidden">
       <div className="px-5 pt-5 sm:px-6">
         <h2 className="text-lg font-bold">Activity log</h2>
         <p className="text-sm text-ink-soft">Who did what, newest first. Useful for data-protection questions.</p>
       </div>
-      <ul className="mt-3 max-h-96 divide-y divide-line overflow-y-auto overscroll-contain">
+      <ul className="mt-3 max-h-[70dvh] divide-y divide-line overflow-y-auto overscroll-contain">
         {data?.length === 0 && <li className="px-6 py-4 text-sm text-ink-faint">Nothing yet.</li>}
         {data?.map((e) => (
           <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-5 py-2.5 text-sm sm:px-6">

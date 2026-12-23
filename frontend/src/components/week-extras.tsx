@@ -7,22 +7,16 @@ import type { LearnerDashboard, LearnerWeek } from "../lib/types";
 import { Button, Card, ChoiceGroup, Field, TextArea, TextInput, Toggle, useToast } from "./ui";
 
 const PROMPTS: Record<number, string> = {
-  1: "What did your model get wrong, and why do you think it did?",
-  3: "What does your price chart show? What surprised you?",
-  4: "Which feature mattered most to your model? Does that match what you know about Lagos rents?",
-  5: "Who gets hurt when a model ignores Pidgin speakers? What would you do about it?",
-  6: "Look at the photos your model got wrong. Why do you think it missed them?",
-  8: "Did meaning-based search or keyword search do better on your Pidgin question? Why?",
-  9: "Describe a question your RAG bot got wrong. Was retrieval or generation to blame?",
-  10: "When could an agent that calls tools be risky? What guardrails would you add?",
+  10: "Who tried your agent this week, and where did it confuse them?",
+  11: "What did you do to keep your public agent safe, and what still worries you?",
 };
 
-/** A short written reflection for the week; a TA replies with feedback. */
+/** What the learner wrote about the week (in weeks 1 to 9, from the lab's last question), and the team's reply. */
 export function ReflectionCard({ week, token, onSaved }: { week: LearnerWeek; token: string; onSaved: () => void }) {
   const toast = useToast();
   const [text, setText] = useState(week.reflection?.text ?? "");
   const [busy, setBusy] = useState(false);
-  const prompt = PROMPTS[week.week] ?? "What did you learn this week, and what was hardest?";
+  const prompt = PROMPTS[week.week] ?? "Your answer from the lab. You can change it here.";
   const changed = text.trim() !== (week.reflection?.text ?? "");
 
   async function save(e: FormEvent) {
@@ -39,15 +33,15 @@ export function ReflectionCard({ week, token, onSaved }: { week: LearnerWeek; to
 
   return (
     <Card className="p-5 sm:p-6">
-      <div className="flex items-center gap-2"><MessageSquareText className="h-5 w-5 text-brand-600" aria-hidden /><h2 className="text-lg font-bold">Reflection</h2></div>
+      <div className="flex items-center gap-2"><MessageSquareText className="h-5 w-5 text-brand-600" aria-hidden /><h2 className="text-lg font-bold">In your own words</h2></div>
       <p className="mt-1 text-ink-soft">{prompt}</p>
       <form onSubmit={save} className="mt-4 space-y-3">
         <TextArea rows={4} maxLength={3000} value={text} onChange={(e) => setText(e.target.value)} aria-label="Your reflection"
           placeholder="A few sentences in your own words. There are no wrong answers." />
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-ink-faint">{week.reflection ? "Saved. You can update it any time." : "A teaching assistant reads every reflection."}</span>
+          <span className="text-xs text-ink-faint">{week.reflection ? "Saved. You can update it any time." : "Someone on the team reads every one."}</span>
           <Button type="submit" size="sm" variant={changed ? "primary" : "secondary"} loading={busy} disabled={!changed || text.trim().length < 20}>
-            {week.reflection ? "Update" : "Save reflection"}
+            {week.reflection ? "Update" : "Save"}
           </Button>
         </div>
       </form>
@@ -98,6 +92,13 @@ export function CapstoneCard({ data, token, onSaved }: { data: LearnerDashboard;
     <Card className="p-5 sm:p-6">
       <div className="flex items-center gap-2"><Rocket className="h-5 w-5 text-ink" aria-hidden /><h2 className="text-lg font-bold">Choose your capstone</h2></div>
       <p className="mt-1 text-ink-soft">The AI tool you'll build, deploy in week 11 and demo in week 12. You can change it until then.</p>
+      {data.problem && (
+        <div className="mt-4 rounded-[14px] border border-line bg-[#f7f7f8] p-4">
+          <p className="text-[15px] text-ink-soft">When you applied, you said you wanted to fix this:</p>
+          <blockquote className="mt-1.5 whitespace-pre-line text-[17px]">"{data.problem}"</blockquote>
+          <p className="mt-2 text-[15px]">Ready to build something for it? Choose "My own idea" below, or keep improving {data.agent.name || "the agent you have"}.</p>
+        </div>
+      )}
       <form onSubmit={save} className="mt-5 space-y-5">
         <ChoiceGroup name="brief" columns={2} value={form.brief} options={BRIEFS} invalid={!!errors.brief}
           onChange={(v) => setForm({ ...form, brief: v, title: form.title || (v === "own" ? "" : BRIEFS.find((b) => b.value === v)!.label) })} />

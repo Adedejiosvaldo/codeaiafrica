@@ -1,4 +1,4 @@
-"""Automatic emails. Run once a day, from /api/cron/daily (Vercel) or `python -m app.cli daily` (a server's cron).
+"""Automatic emails. Run once a day, from /api/cron/daily (see .github/workflows/daily.yml) or `python -m app.cli daily` (a server's cron).
 
 Wednesday and Thursday: a friendly reminder to anyone who hasn't started this week's lab.
 Friday: the weekly summary, to every admin and TA.

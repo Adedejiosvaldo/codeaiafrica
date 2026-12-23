@@ -32,7 +32,10 @@ def public_config(db: Session = Depends(get_db)):
 
 @router.get("/public/course")
 def public_course():
-    return {"weeks": course.WEEKS}
+    """The syllabus, for the homepage. The learner area uses the same course.py, so the two always agree."""
+    return {"phases": [{"name": name, "note": course.PHASE_NOTES[name], "weeks": list(weeks)} for name, weeks in course.PHASES],
+            "weeks": [{"week": w["week"], "title": w["title"], "build": w["summary"], "where": w["where"],
+                       "objectives": course.DETAILS[w["week"]][1]} for w in course.WEEKS]}
 
 
 @router.post("/waitlist", status_code=201, dependencies=[Depends(limit("waitlist", 10, 3600))])

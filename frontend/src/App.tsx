@@ -1,7 +1,6 @@
 import { Suspense, lazy } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import PublicLayout from "./components/PublicLayout";
-import AdminLayout from "./components/AdminLayout";
 import Home from "./pages/public/Home";
 import Try from "./pages/public/Try";
 import Apply from "./pages/public/Apply";
@@ -21,19 +20,26 @@ import { PageLoader } from "./components/ui";
 
 // The lab bundles a code editor; load it only when a learner opens a lab
 const LabPage = lazy(() => import("./pages/learn/LabPage"));
+const AgentPage = lazy(() => import("./pages/learn/AgentPage"));
+import FollowUpPage from "./pages/learn/FollowUpPage";
 import QuizPage from "./pages/learn/QuizPage";
-import Login from "./pages/admin/Login";
-import Overview from "./pages/admin/Overview";
-import Applications from "./pages/admin/Applications";
-import Selection from "./pages/admin/Selection";
-import Learners from "./pages/admin/Learners";
-import Waitlist from "./pages/admin/Waitlist";
-import SettingsPage from "./pages/admin/SettingsPage";
-import AIUsage from "./pages/admin/AIUsage";
-import Messages from "./pages/admin/Messages";
-import Feedback from "./pages/admin/Feedback";
-import Attendance from "./pages/admin/Attendance";
-import DemoDayAdmin from "./pages/admin/DemoDayAdmin";
+
+// The team's dashboard is a separate download, so learners on mobile data never pay for it
+const AdminLayout = lazy(() => import("./components/AdminLayout"));
+const Login = lazy(() => import("./pages/admin/Login"));
+const AdminHome = lazy(() => import("./pages/admin/AdminHome"));
+const Admissions = lazy(() => import("./pages/admin/Admissions"));
+const Learners = lazy(() => import("./pages/admin/Learners"));
+const LearnerPage = lazy(() => import("./pages/admin/LearnerPage"));
+const SettingsPage = lazy(() => import("./pages/admin/SettingsPage"));
+const Messages = lazy(() => import("./pages/admin/Messages"));
+
+/** Old addresses keep working. */
+function Moved({ to, tab }: { to: string; tab?: string }) {
+  const params = new URLSearchParams(useLocation().search);
+  if (tab) params.set("tab", tab);
+  return <Navigate replace to={`${to}${params.size ? `?${params}` : ""}`} />;
+}
 
 export default function App() {
   return (
@@ -59,20 +65,24 @@ export default function App() {
         <Route path="week/:n" element={<WeekPage />} />
         <Route path="quiz" element={<QuizHub />} />
         <Route path="certificate" element={<CertificatePage />} />
+        <Route path="agent" element={<Suspense fallback={<PageLoader />}><AgentPage /></Suspense>} />
+        <Route path="follow-up" element={<FollowUpPage />} />
       </Route>
-      <Route path="admin/login" element={<Login />} />
-      <Route path="admin" element={<AdminLayout />}>
-        <Route index element={<Overview />} />
-        <Route path="applications" element={<Applications />} />
-        <Route path="selection" element={<Selection />} />
+      <Route path="admin/login" element={<Suspense fallback={<PageLoader />}><Login /></Suspense>} />
+      <Route path="admin" element={<Suspense fallback={<PageLoader />}><AdminLayout /></Suspense>}>
+        <Route index element={<AdminHome />} />
+        <Route path="admissions" element={<Admissions />} />
         <Route path="learners" element={<Learners />} />
-        <Route path="waitlist" element={<Waitlist />} />
-        <Route path="ai" element={<AIUsage />} />
+        <Route path="learners/:id" element={<LearnerPage />} />
         <Route path="messages" element={<Messages />} />
-        <Route path="feedback" element={<Feedback />} />
-        <Route path="attendance" element={<Attendance />} />
-        <Route path="demo-day" element={<DemoDayAdmin />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="applications" element={<Moved to="/admin/admissions" />} />
+        <Route path="selection" element={<Moved to="/admin/admissions" tab="selection" />} />
+        <Route path="waitlist" element={<Moved to="/admin/admissions" tab="waitlist" />} />
+        <Route path="feedback" element={<Moved to="/admin/learners" tab="reflections" />} />
+        <Route path="attendance" element={<Moved to="/admin/learners" tab="attendance" />} />
+        <Route path="demo-day" element={<Moved to="/admin/learners" tab="demo-day" />} />
+        <Route path="ai" element={<Moved to="/admin/settings" tab="ai" />} />
       </Route>
     </Routes>
   );

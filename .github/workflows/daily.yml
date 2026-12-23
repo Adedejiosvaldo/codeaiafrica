@@ -1,0 +1,22 @@
+# Sends the platform's daily emails (reminders, the Friday summary, the 3-month survey) on any host.
+# Turn it on by adding two repository secrets: SITE_URL (https://your-domain) and CRON_SECRET (the same value the
+# server has). Without them it does nothing. If your server's own cron runs `python -m app.cli daily`, you don't need this;
+# running both is safe, because each email is only ever sent once.
+name: Daily emails
+
+on:
+  schedule:
+    - cron: "10 7 * * *" # 08:10 in Lagos
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ secrets.SITE_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - if: env.SITE_URL != '' && env.CRON_SECRET != ''
+        run: curl --fail --silent --show-error --max-time 120 --retry 2 -H "Authorization: Bearer $CRON_SECRET" "${SITE_URL%/}/api/cron/daily"

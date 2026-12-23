@@ -1,18 +1,18 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { ArrowRight, Award, BookOpen, ChevronRight, ClipboardList, Clock, Flame, Laptop, Megaphone, Video } from "lucide-react";
+import { ArrowRight, Award, BookOpen, Check, ChevronRight, ClipboardList, Clock, Flame, Laptop, Megaphone, MessageCircle, Users, Video } from "lucide-react";
 import { useLearner } from "../../components/LearnerLayout";
 import { Heatmap, STATUS_LABEL, StatusDot } from "../../components/learner-widgets";
+import type { LearnerDashboard } from "../../lib/types";
 import { AButton, Badge, Card, LinkButton, ProgressRing, cx } from "../../components/ui";
-import { daysUntil, greeting, hours, nextWeek, prettyDate, streak, weekStatus } from "../../lib/learner";
+import { daysUntil, greeting, hours, nextWeek, prettyDate, weekStatus } from "../../lib/learner";
 
 export default function LearnerHome() {
   const { data, token } = useLearner();
   const base = `/learn/${token}`;
   const up = nextWeek(data);
   const left = Math.max(0, data.labs_required - data.labs_done);
-  const runStreak = streak(data);
   const until = daysUntil(data.next_session);
   const phaseWeeks = up ? data.weeks.filter((w) => w.phase === up.phase) : [];
 
@@ -29,6 +29,13 @@ export default function LearnerHome() {
       </div>
 
       {data.announcements.length > 0 && <Announcements items={data.announcements} />}
+
+      {data.ask_follow_up && (
+        <Card className="p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+          <p className="text-[18px]">How has it gone since the course? <span className="text-[#5d636c]">3 questions, one minute.</span></p>
+          <LinkButton to={`${base}/follow-up`} className="mt-4 shrink-0 sm:mt-0">Tell us</LinkButton>
+        </Card>
+      )}
 
       {/* Continue learning: the card shell with a ribbon wedge, like the homepage */}
       {up ? (
@@ -49,14 +56,12 @@ export default function LearnerHome() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center md:flex-col md:items-stretch">
               {up.interactive ? (
                 <LinkButton to={`${base}/lab/${up.week}`} size="lg">Start the lab <ArrowRight className="h-4 w-4" aria-hidden /></LinkButton>
-              ) : up.kind === "lab" ? (
-                <p className="rounded-lg border border-[#e6e8eb] bg-white px-4 py-3 text-[14px] text-[#5d636c]">This week's lab is on the way.</p>
               ) : (
-                <LinkButton to={`${base}/week/${up.week}`} size="lg">Submit your link <ArrowRight className="h-4 w-4" aria-hidden /></LinkButton>
+                <LinkButton to={`${base}/week/${up.week}`} size="lg">Open the guide <ArrowRight className="h-4 w-4" aria-hidden /></LinkButton>
               )}
-              <Link to={`${base}/week/${up.week}`} className="group inline-flex items-center justify-center gap-1.5 text-[15px] font-medium text-ink">
+              {up.interactive && <Link to={`${base}/week/${up.week}`} className="group inline-flex items-center justify-center gap-1.5 text-[15px] font-medium text-ink">
                 Open week {up.week} <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
-              </Link>
+              </Link>}
             </div>
           </div>
         </section>
@@ -75,13 +80,19 @@ export default function LearnerHome() {
           <div><p className="text-xs font-medium text-ink-soft">Labs done</p>
             <p className="text-[28px] font-normal tracking-[-0.03em] tabular-nums">{data.labs_done}<span className="text-base text-ink-faint">/{data.labs_required}</span></p></div>
         </Card>
-        <Stat icon={<Flame className="h-5 w-5" />} tone="clay" label="Week streak" value={runStreak} unit={runStreak === 1 ? "week" : "weeks"} />
+        <Stat icon={<Flame className="h-5 w-5" />} tone="clay" label="Weeks in a row" value={data.streak.weeks}
+          unit={data.streak.passes_left === 0 ? "" : `${data.streak.passes_left} free ${data.streak.passes_left === 1 ? "miss" : "misses"} left`} />
         <Stat icon={<ClipboardList className="h-5 w-5" />} tone="brand" label="Knowledge check"
           value={data.quiz.post.score ?? data.quiz.pre.score ?? "—"} unit={data.quiz.pre.done ? "%" : ""} />
         <Link to={`${base}/certificate`} className="rounded-2xl focus-visible:outline-2">
           <Stat icon={<Award className="h-5 w-5" />} tone="sun" label="Labs to certificate"
             value={left === 0 ? "Earned" : left} unit={left === 0 ? "" : "to go"} />
         </Link>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <AgentCard data={data} base={base} />
+        <GroupCard data={data} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
@@ -152,6 +163,48 @@ export default function LearnerHome() {
         </Card>
       )}
     </div>
+  );
+}
+
+function AgentCard({ data, base }: { data: LearnerDashboard; base: string }) {
+  const unlocked = data.agent.abilities.filter((a) => a.unlocked);
+  const next = data.agent.abilities.find((a) => !a.unlocked);
+  return (
+    <Card className="flex flex-col p-5 sm:p-6">
+      <p className="text-sm text-[#5d636c]">{data.agent.theme_label}</p>
+      <h2 className="mt-0.5 text-[24px] font-medium tracking-[-0.02em]">{data.agent.name || "Your agent"}</h2>
+      <ul className="mt-3 space-y-2 text-[16px]">
+        {unlocked.slice(-3).map((a) => <li key={a.week} className="flex gap-2.5"><Check className="mt-1 h-4 w-4 shrink-0 text-[#16794a]" aria-hidden /> {a.text}</li>)}
+        {next && <li className="flex gap-2.5 text-[#5d636c]"><span className="mt-1.5 h-3 w-3 shrink-0 rounded-full border border-line-strong ml-0.5 mr-0.5" aria-hidden /> Next: {next.text.charAt(0).toLowerCase() + next.text.slice(1)}</li>}
+      </ul>
+      <Link to={`${base}/agent`} className="group mt-auto flex items-center gap-1.5 pt-5 text-[15px] font-medium text-ink">
+        {unlocked.length ? "Chat with it" : "Choose what it does"} <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
+      </Link>
+    </Card>
+  );
+}
+
+function GroupCard({ data }: { data: LearnerDashboard }) {
+  const g = data.group;
+  const running = data.current_week >= 1 && data.current_week <= 12;
+  return (
+    <Card className="flex flex-col p-5 sm:p-6">
+      <p className="flex items-center gap-1.5 text-sm text-[#5d636c]"><Users className="h-4 w-4" aria-hidden /> {g ? `Group ${g.number}` : "Your group"}</p>
+      {g ? (
+        <>
+          <h2 className="mt-0.5 text-[24px] font-medium tracking-[-0.02em]">
+            {!running ? "Your learning group" : g.finished_this_week === g.size ? "Your whole group finished this week" : `${g.finished_this_week} of ${g.size} finished this week`}
+          </h2>
+          {running && (
+            <div className="mt-4 flex gap-1.5" aria-hidden>{Array.from({ length: g.size }, (_, i) => <span key={i} className={cx("h-2 flex-1 rounded-full", i < g.finished_this_week ? "bg-[#16a35f]" : "bg-[#e6e8eb]")} />)}</div>
+          )}
+          <p className="mt-4 text-[16px] text-[#5d636c]">{g.names.length ? `You're with ${g.names.join(", ")}. Ask each other first. Explaining something is the best way to learn it.` : "More people will join you soon."}</p>
+        </>
+      ) : <p className="mt-2 text-[16px] text-[#5d636c]">We'll put you in a group of about 5 before the course starts, so you always have people to ask.</p>}
+      {data.community_link && (
+        <a href={data.community_link} target="_blank" rel="noopener noreferrer" className="mt-auto flex items-center gap-1.5 pt-5 text-[15px] font-medium text-ink"><MessageCircle className="h-4 w-4" aria-hidden /> Open the community chat</a>
+      )}
+    </Card>
   );
 }
 

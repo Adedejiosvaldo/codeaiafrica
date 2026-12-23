@@ -9,6 +9,7 @@ const env = {
   FRONTEND_DIST: `${process.cwd()}/dist`, PUBLIC_URL: "http://127.0.0.1:8100",
   AI_BASE_URL: "http://127.0.0.1:9100/v1", AI_API_KEY: "fake", AI_MODELS: "fake-model",
   EMBED_BASE_URL: "http://127.0.0.1:9100/v1", EMBED_API_KEY: "fake", EMBED_MODEL: "fake-embed",
+  CHUNKER_URL: "http://127.0.0.1:9100", AI_DAILY_LIMIT: "5000", AI_DAILY_BUDGET: "50000",
 };
 
 export default defineConfig({
@@ -16,7 +17,7 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 20_000 },
   fullyParallel: false,
-  workers: 1,
+  workers: process.env.CI ? 2 : 4,
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: "http://127.0.0.1:8100",
@@ -24,7 +25,11 @@ export default defineConfig({
     // Use a preinstalled Chromium if one is given (e.g. a sandbox); CI installs its own
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "flows", testMatch: "flows.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    // Every step of every lab, once an applicant has become a learner
+    { name: "labs", testMatch: "labs.spec.ts", dependencies: ["flows"], use: { ...devices["Desktop Chrome"] } },
+  ],
   webServer: [
     {
       command: `${python} ../backend/tests/fake_provider.py 9100`,

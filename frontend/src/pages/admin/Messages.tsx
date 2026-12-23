@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { AlertCircle, Megaphone, Send, Trash2, UserPlus, Users } from "lucide-react";
+import { AlertCircle, BellRing, FileText, Megaphone, Send, Trash2, UserPlus, Users } from "lucide-react";
 import { PageHeader, useAdmin } from "../../components/AdminLayout";
 import { Button, Card, ErrorState, Field, PageLoader, PRESS, TextArea, TextInput, Toggle, cx, useToast } from "../../components/ui";
 import { ApiError, api } from "../../lib/api";
@@ -73,6 +73,18 @@ export default function Messages() {
           <Button className="mt-3 self-start" variant="secondary" disabled={noEmail || !isAdmin || !status.waitlist} loading={busy === "wl"}
             onClick={() => act("wl", "/admin/messages/waitlist", { extra }, `Email all ${status.waitlist} people on the waitlist?`)}>Notify waitlist</Button>
         </Card>
+      </div>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <Action icon={<BellRing className="h-5 w-5" />} title="Reminders"
+          body="Emails learners who haven't started this week's lab. It goes out by itself on Wednesday and Thursday. Use this to send it now."
+          count="Nobody gets more than one a week"
+          button={<Button variant="secondary" disabled={noEmail || !isAdmin} loading={busy === "nudge"}
+            onClick={() => act("nudge", "/admin/jobs", { job: "nudges" }, "Send a reminder to every learner who needs one?")}>Send reminders now</Button>} />
+        <Action icon={<FileText className="h-5 w-5" />} title="Weekly summary"
+          body="Who finished, where people got stuck, and who needs a message. Everyone on the team gets it every Friday, ready for Saturday's session."
+          count="Also on the Home page"
+          button={<Button variant="secondary" disabled={noEmail} loading={busy === "sum"} onClick={() => act("sum", "/admin/jobs", { job: "summary" })}>Email it to me now</Button>} />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_1.2fr]">

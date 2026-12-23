@@ -17,16 +17,6 @@ export function nextWeek(d: LearnerDashboard) {
   return current ?? d.weeks.find((w) => !w.done) ?? null;
 }
 
-/** Consecutive weeks submitted, counting back from the latest week that has started. */
-export function streak(d: LearnerDashboard) {
-  let week = Math.min(d.current_week, 12);
-  if (week < 1) return 0;
-  if (!d.weeks[week - 1].done) week -= 1; // this week isn't over yet
-  let n = 0;
-  while (week >= 1 && d.weeks[week - 1].done) { n++; week--; }
-  return n;
-}
-
 export function greeting() {
   const hour = Number(new Date().toLocaleString("en-GB", { hour: "numeric", hour12: false, timeZone: "Africa/Lagos" }));
   return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";

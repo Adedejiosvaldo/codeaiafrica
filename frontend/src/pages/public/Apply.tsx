@@ -50,6 +50,14 @@ function validate(f: Form, fields: readonly string[]) {
   return e;
 }
 
+/** What to expect on each device, shown once they've chosen. */
+const DEVICE_NOTES: Record<string, string> = {
+  own_laptop: "Good. Any laptop with an up-to-date Chrome, Edge or Firefox will do. There's nothing to install.",
+  shared_laptop: "That works. Your code is saved to your account, so you can stop and carry on from any device, including your phone.",
+  cyber_cafe: "That works. Your code is saved to your account, so nothing is lost when you leave. Plan for 1 or 2 visits a week, and use your phone in between.",
+  phone_only: "You can do every lab on a phone, with extra keys for code symbols. It takes longer than on a laptop, so try to borrow one or use a cyber café from week 5. The first lab downloads about 6 MB.",
+};
+
 export default function Apply() {
   const config = usePublicConfig();
   const [form, setForm] = useState<Form>(() => {
@@ -210,6 +218,7 @@ export default function Apply() {
               <Field label="Which device will you use?" hint="Any answer is OK. It helps us plan support." error={errors.device}>
                 <ChoiceGroup name="device" columns={2} value={form.device} options={opts(DEVICES)}
                   invalid={!!errors.device} onChange={(v) => set("device", v)} />
+                {DEVICE_NOTES[form.device] && <p className="mt-3 rounded-[10px] bg-[#f7f7f8] px-4 py-3 text-[15px] leading-relaxed text-[#5d636c]" role="status">{DEVICE_NOTES[form.device]}</p>}
               </Field>
               <Field label="Can you attend a live 60-minute session on Saturday mornings for 12 weeks?" error={errors.live_sessions}>
                 <ChoiceGroup name="live" value={form.live_sessions} options={opts(LIVE)} invalid={!!errors.live_sessions}

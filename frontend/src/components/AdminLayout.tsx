@@ -1,26 +1,21 @@
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import type { ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from "react-router-dom";
-import { CalendarCheck, ClipboardCheck, Cpu, ExternalLink, Mail, MessageSquareText, Rocket, LayoutDashboard, ListChecks, LogOut, Settings, Users, UserPlus } from "lucide-react";
+import { ClipboardCheck, ExternalLink, House, LogOut, Mail, Settings, UserRound, Users } from "lucide-react";
 import { api } from "../lib/api";
 import { useApi } from "../lib/useApi";
 import type { AdminMe } from "../lib/types";
 
 /** The signed-in team member, for hiding admin-only actions from TAs. */
 export const useAdmin = () => useOutletContext<AdminMe>();
+import { useInsideTab } from "./Tabs";
 import { Button, cx, ErrorState, Logo, PageLoader, PRESS } from "./ui";
 
 const NAV = [
-  { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
-  { to: "/admin/applications", label: "Applications", icon: ClipboardCheck },
-  { to: "/admin/selection", label: "Selection", icon: ListChecks },
-  { to: "/admin/learners", label: "Learners", icon: Users },
-  { to: "/admin/feedback", label: "Feedback", icon: MessageSquareText },
-  { to: "/admin/attendance", label: "Attendance", icon: CalendarCheck },
-  { to: "/admin/waitlist", label: "Waitlist", icon: UserPlus },
+  { to: "/admin", label: "Home", icon: House, end: true, ta: true },
+  { to: "/admin/admissions", label: "Admissions", icon: ClipboardCheck },
+  { to: "/admin/learners", label: "Learners", icon: Users, ta: true },
   { to: "/admin/messages", label: "Messages", icon: Mail },
-  { to: "/admin/demo-day", label: "Demo day", icon: Rocket },
-  { to: "/admin/ai", label: "AI usage", icon: Cpu },
   { to: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
@@ -43,6 +38,9 @@ export default function AdminLayout() {
   }
   if (loading || !me) return <div className="min-h-dvh bg-paper"><PageLoader /></div>;
 
+  // Teaching assistants see what they need each week. An application to score still opens from their Home list.
+  const nav = NAV.filter((n) => me.role === "admin" || n.ta);
+
   return (
     <div className="min-h-dvh bg-paper lg:grid lg:grid-cols-[240px_1fr]">
       {/* Desktop sidebar */}
@@ -50,7 +48,7 @@ export default function AdminLayout() {
         <Link to="/admin" className="px-3"><Logo /></Link>
         <p className="mt-1 px-3 text-xs font-medium uppercase tracking-wider text-ink-faint">Team dashboard</p>
         <nav className="mt-6 space-y-0.5">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {nav.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end}
               className={({ isActive }) => cx(
                 "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium transition-colors",
@@ -66,10 +64,10 @@ export default function AdminLayout() {
             <ExternalLink className="h-4 w-4" aria-hidden /> View public site
           </a>
           <div className="flex items-center justify-between gap-2 px-3 py-2">
-            <div className="min-w-0">
+            <Link to="/admin/settings?tab=account" className="min-w-0 rounded-lg hover:underline" title="Your account">
               <p className="truncate text-sm font-semibold">{me.name || "Team member"} <span className="ml-1 rounded-full bg-paper px-1.5 py-0.5 text-[10px] font-semibold uppercase text-ink-faint ring-1 ring-line">{me.role === "ta" ? "TA" : "Admin"}</span></p>
               <p className="truncate text-xs text-ink-faint">{me.email}</p>
-            </div>
+            </Link>
             <button onClick={signOut} className={cx("grid h-8 w-8 place-items-center rounded-full text-ink-soft hover:bg-ink/5 transition-[background-color,color,scale] duration-150 ease-out", PRESS)}
               aria-label="Sign out" title="Sign out">
               <LogOut className="h-4 w-4" />
@@ -82,11 +80,14 @@ export default function AdminLayout() {
       <div className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur lg:hidden">
         <div className="flex h-14 items-center justify-between px-4">
           <Link to="/admin"><Logo /></Link>
-          <button onClick={signOut} className={cx("grid h-9 w-9 place-items-center rounded-full text-ink-soft hover:bg-ink/5 transition-[background-color,color,scale] duration-150 ease-out", PRESS)}
-            aria-label="Sign out"><LogOut className="h-4 w-4" /></button>
+          <div className="flex">
+            <Link to="/admin/settings?tab=account" aria-label="Your account" className="grid h-10 w-10 place-items-center rounded-full text-ink-soft hover:bg-ink/5"><UserRound className="h-4 w-4" /></Link>
+            <button onClick={signOut} className={cx("grid h-10 w-10 place-items-center rounded-full text-ink-soft hover:bg-ink/5 transition-[background-color,color,scale] duration-150 ease-out", PRESS)}
+              aria-label="Sign out"><LogOut className="h-4 w-4" /></button>
+          </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none]">
-          {NAV.map(({ to, label, end }) => (
+          {nav.map(({ to, label, end }) => (
             <NavLink key={to} to={to} end={end}
               className={({ isActive }) => cx("shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium",
                 isActive ? "bg-ink text-white" : "text-ink-soft hover:bg-ink/5")}>
@@ -97,13 +98,23 @@ export default function AdminLayout() {
       </div>
 
       <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
-        <Outlet context={me} />
+        <Suspense fallback={<PageLoader />}><Outlet context={me} /></Suspense>
       </main>
     </div>
   );
 }
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+  // Inside a tab the page already has its title and the tab has its name, so only the explanation and actions show
+  if (useInsideTab()) {
+    return (
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="sr-only">{title}</h2>
+        <p className="max-w-2xl text-ink-soft">{description}</p>
+        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      </div>
+    );
+  }
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>

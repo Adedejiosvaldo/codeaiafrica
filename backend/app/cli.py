@@ -14,11 +14,13 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 
-from . import course
+from . import course, labs
 from .config import config
 from .db import Database
+from .labcontent.themes import THEMES
 from .main import bootstrap
-from .models import AdminUser, Application, Learner, QuizAttempt, Settings, Submission, WaitlistEntry, now
+from .models import (AdminUser, Application, HelpMessage, LabCode, LabStep, Learner, QuizAttempt, Reflection, SessionNote, Settings,
+                     Submission, WaitlistEntry, now)
 from .security import hash_password
 
 
@@ -51,6 +53,34 @@ PROBLEMS = [
     "I want to learn AI.",
     "Flooding in Lagos destroys shops every year. I want to predict which streets will flood after heavy rain.",
 ]
+
+
+REASONS = [
+    "It guesses the next word from what it has seen, so it can sound sure and still be wrong. That is why I check facts.",
+    "The model no dey remember anything by itself. We send the whole chat again every time, and that one dey cost tokens.",
+    "I tell it exactly the shape I want, then my code checks it, because sometimes the reply is not clean.",
+]
+
+
+def demo_labs(s, rng, learner, done):
+    """Lab work for the weeks a demo learner finished, and a half-done next week."""
+    learner.theme = rng.choice(list(THEMES))
+    learner.agent_name = THEMES[learner.theme]["agent_name"]
+    for week in range(1, done + 2):
+        if week not in labs.LABS or (week == done + 1 and rng.random() < 0.4):
+            continue
+        steps = [st for st in labs.render(week, learner.theme, learner.agent_name)["steps"] if not st["stretch"]]
+        for st in steps if week <= done else steps[: rng.randint(1, len(steps) - 1)]:
+            answer = rng.choice(REASONS) if st["kind"] == "explain" else st.get("solution", "")
+            s.add(LabStep(learner_id=learner.id, week=week, step_id=st["id"]))
+            s.add(LabCode(learner_id=learner.id, week=week, step_id=st["id"], draft=answer, passed_code=answer,
+                          fails=rng.choice([0, 0, 0, 1, 2]) if st["kind"] != "explain" else 0))
+            if st["kind"] == "explain":
+                s.add(Reflection(learner_id=learner.id, week=week, text=answer,
+                                 feedback=rng.choice(["", "Well explained. What would you do if it was wrong?"])))
+    if rng.random() < 0.15:
+        s.add(HelpMessage(learner_id=learner.id, week=min(done + 1, 9), step_id=steps[0]["id"], for_team=True,
+                          question="I run am but e show red error. Which line I go change?"))
 
 
 def seed_demo():
@@ -88,6 +118,7 @@ def seed_demo():
             s.add(WaitlistEntry(email=f"friend{i}@example.com", name=rng.choice(FIRST),
                                 created_at=now() - timedelta(days=rng.randint(0, 40))))
         s.flush()
+        s.add(SessionNote(week=1, summary="We talked to a model together, then changed its personality.\n\n- A model guesses the next word\n- The **system prompt** sets who it is\n\nNext week: how it remembers."))
         accepted = [a for a in apps if a.is_adult and a.commits and a.q9_score][:24]
         for a in accepted:
             a.status = "accepted"
@@ -100,6 +131,8 @@ def seed_demo():
                 day = start + timedelta(weeks=w["week"] - 1, days=rng.randint(0, 6))
                 when = min(datetime.combine(day, datetime.min.time(), timezone.utc) + timedelta(hours=rng.randint(8, 22)), now())
                 s.add(Submission(learner_id=learner.id, week=w["week"], value=value, created_at=when))
+            demo_labs(s, rng, learner, done)
+            learner.group_no = accepted.index(a) // 5 + 1
             answers = [rng.choice([q[2], 0, 1]) for q in course.QUIZ]
             s.add(QuizAttempt(learner_id=learner.id, phase="pre", answers=answers,
                               confidence=[rng.randint(1, 3) for _ in course.CONFIDENCE], score=course.grade(answers)))

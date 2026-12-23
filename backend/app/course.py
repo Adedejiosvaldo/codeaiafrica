@@ -7,17 +7,17 @@ kind: "lab"  = finished by passing every step of the week's browser lab (labs.LA
 
 WEEKS = [
     {"week": 1, "title": "What an LLM actually does", "kind": "lab", "where": "Browser lab",
-     "summary": "Your first model call, then a system prompt that gives it a personality."},
+     "summary": "Your first conversation with a model, then a name and a personality for your agent."},
     {"week": 2, "title": "Tokens and memory", "kind": "lab", "where": "Browser lab",
-     "summary": "A token and cost counter, then a chatbot that trims old messages to fit its memory."},
+     "summary": "A chat that remembers what you said, and a counter for what it costs."},
     {"week": 3, "title": "Prompts that return data", "kind": "lab", "where": "Browser lab",
-     "summary": "A spending tracker: paste bank SMS alerts, get a table of amount, merchant and date."},
+     "summary": "Your agent reads messy messages and turns them into a clean table."},
     {"week": 4, "title": "Tools", "kind": "lab", "where": "Browser lab",
-     "summary": "A shop assistant that looks up prices in a product list instead of guessing."},
+     "summary": "Your agent looks things up with a tool you wrote, instead of guessing."},
     {"week": 5, "title": "Loops, memory and limits", "kind": "lab", "where": "Browser lab",
-     "summary": "The shop assistant takes an order: checks stock, confirms the price, remembers the customer."},
+     "summary": "Your agent takes action: it plans several steps, asks before anything risky, and stops when it should."},
     {"week": 6, "title": "Meaning as numbers", "kind": "lab", "where": "Browser lab",
-     "summary": "A search that finds answers by meaning, over a shop's FAQ."},
+     "summary": "A search that finds the right answer even when the words are different."},
     {"week": 7, "title": "Ask your documents", "kind": "lab", "where": "Browser lab",
      "summary": "An agent that answers from a document, and says which section it used."},
     {"week": 8, "title": "When your agent is wrong", "kind": "lab", "where": "Browser lab",
@@ -41,14 +41,14 @@ DETAILS = {
              "Give it a personality with a system prompt", "Compare answers at different temperatures"]),
     2: (90, ["Split English, Pidgin and Yorùbá into tokens", "Count tokens and cost in Python",
              "Build a chatbot that remembers the conversation", "Trim old messages when its memory is full"]),
-    3: (120, ["Write prompts that return JSON", "Pull the amount, merchant and date from SMS alerts",
-              "Handle replies that aren't valid JSON", "Turn ten alerts into a clean table"]),
+    3: (120, ["Write prompts that return JSON", "Pull the facts you need out of a message",
+              "Handle replies that aren't valid JSON", "Turn a pile of messages into a clean table"]),
     4: (120, ["Write a Python function the model can call", "Describe tools so the model picks the right one",
-              "Watch the agent loop, step by step", "Answer with real prices, not guesses"]),
-    5: (120, ["Let the agent take several steps", "Remember the customer across messages",
+              "Watch the agent loop, step by step", "Answer with real facts, not guesses"]),
+    5: (120, ["Let the agent take several steps", "Ask a person before anything risky",
               "Stop runaway loops with a step limit", "Log every step the agent takes"]),
     6: (120, ["Turn sentences into embeddings", "See similar meanings land close together",
-              "Search an FAQ by meaning, not keywords", "Match a Pidgin question to an English answer"]),
+              "Search by meaning, not keywords", "Match a Pidgin question to an English answer"]),
     7: (150, ["Split a document into chunks", "Find the best chunks for a question",
               "Answer with the section it came from", "Tune chunk size and measure the difference"]),
     8: (120, ["Write test questions for your agent", "Score it in English and in Pidgin",
@@ -62,6 +62,7 @@ DETAILS = {
     12: (90, ["Rehearse a 3-minute demo", "Show your agent working, live",
               "Answer questions from the audience", "Take the final knowledge check"]),
 }
+PHASE_NOTES = {"How LLMs work": "In your browser", "Agents": "In your browser", "Make it yours": "Your own key, live online"}
 PHASES = [("How LLMs work", range(1, 4)), ("Agents", range(4, 9)), ("Make it yours", range(9, 13))]
 for w in WEEKS:
     w["minutes"], w["objectives"] = DETAILS[w["week"]]

@@ -9,7 +9,7 @@ import NextWord from "../../components/lessons/NextWord";
 import AgentLoop from "../../components/lessons/AgentLoop";
 
 // The free 10-minute lesson: how an AI reads (tokens), how it writes (the next word), and what makes it an
-// agent (tools in a loop). The same ideas as weeks 1, 2 and 4 of the course (lib/syllabus.ts).
+// agent (tools in a loop). The same ideas as weeks 1, 2 and 4 of the course (backend/app/course.py).
 
 const LESSONS = [
   { id: "tokens", title: "Tokens" },

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, ChevronDown, Laptop } from "lucide-react";
-import { PHASES, WEEKS } from "../../lib/syllabus";
+import { useApi } from "../../lib/useApi";
 import { usePublicConfig } from "../../components/PublicLayout";
 import { Collapse, LinkButton, cx } from "../../components/ui";
 import { CapstoneCards, HowCards, NeedsStrip } from "../../components/home-cards";
@@ -166,8 +166,14 @@ const PHASE_TINT = [
   { rule: "border-[#ff8a5c]", tile: "bg-white hover:border-[#ffc2a8]", num: "text-[#b5441f]", band: "from-[#ffb08a] via-[#ff8a5c] to-[#f05a7e]" },
 ];
 
+type Course = { phases: { name: string; note: string; weeks: number[] }[]; weeks: { week: number; title: string; build: string; where: string; objectives: string[] }[] };
+
 function LearningPath() {
   const [selected, setSelected] = useState(4);
+  const { data, error, reload } = useApi<Course>("/public/course");
+  if (error) return <p className="mt-12 text-[16px] text-[#5d636c]">We couldn't load the weeks. <button onClick={reload} className="font-medium text-ink underline underline-offset-2">Try again</button></p>;
+  if (!data) return <div className="mt-12 min-h-[620px]" aria-busy="true" />; // hold the space so the page doesn't jump
+  const { phases: PHASES, weeks: WEEKS } = data;
   const week = WEEKS.find((w) => w.week === selected)!;
   return (
     <div className="mt-12 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -228,8 +234,8 @@ function LearningPath() {
 const FAQ: [string, string][] = [
   ["Is it really free?", "Yes. No fees and no hidden costs. Labs run on our AI account until week 9, then we walk you through getting your own free key so your agent keeps working after the course."],
   ["I've never written code. Can I still join?", "Yes. Week 1 starts with your first line of Python, and you learn the Python each week's agent needs. We don't score coding experience when we choose people."],
-  ["Can I do it on my phone?", "You can join live sessions and some labs on a phone, but labs are much easier on a laptop. A shared laptop or a cyber café is fine."],
-  ["How much data will it use?", "The first time you open the browser lab it downloads Python, the biggest download of the course, so use Wi-Fi if you can. After that labs are light. Live sessions are about 60 minutes of video a week."],
+  ["Can I do it on my phone?", "Yes. Every lab works on a phone, with extra keys for the symbols phones make hard to type. A laptop is more comfortable, especially from week 5, so borrow one or use a cyber café for the longer labs if you can."],
+  ["How much data will it use?", "The first time you open the browser lab it downloads Python, the biggest download of the course, about 6 MB, so use Wi-Fi if you can. After that labs are light. Live sessions are about 60 minutes of video a week."],
   ["What do I get at the end?", "An AI agent you built yourself, live on Hugging Face or Telegram, a demo in front of a public audience, and a certificate when you complete 9 of the 12 labs."],
   ["How are people chosen?", "We look at whether you can make the live sessions, the hours you can give, your device, and the problem you want to solve. Specific, personal answers score best."],
 ];

@@ -7,8 +7,8 @@ import { useApi } from "../../lib/useApi";
 
 type Row = { learner_id: number; name: string; present: boolean };
 
-export default function Attendance() {
-  const [week, setWeek] = useState(1);
+export default function Attendance({ start = 1 }: { start?: number }) {
+  const [week, setWeek] = useState(start);
   const { data, error } = useApi<Row[]>(`/admin/attendance/${week}`);
   const [present, setPresent] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
