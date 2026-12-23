@@ -2,13 +2,13 @@
 
 December 2026. The groundwork for a second, no-code Akada Labs course. Nothing here is built yet.
 
-**How far to trust this.** It comes from search summaries. The original pages couldn't be opened from the build environment, so
-check a number at its source before quoting it in public. Each finding is marked **strong** (a proper study or an official page),
-**fair** (press coverage) or **weak** (a blog or a seller).
+**How far to trust this.** Three pages were read in full: the Berkeley summary of the Kenya study [6], the HP programme report [4] and Ihifix's course
+page [17]. Everything else comes from search summaries, so check a number at its source before quoting it in public. Each finding is marked
+**strong** (a proper study or an official page), **fair** (press coverage) or **weak** (a blog or a seller).
 
 ## The short version
 
-1. **People already use AI. They don't get results from it.** The course should be about results, not "what is ChatGPT".
+1. **Many people have already tried AI chatbots.** The course should be about results in their work, not "what is ChatGPT".
 2. **Advice alone doesn't grow a business.** The best study found no average gain, and weaker businesses did worse. Judgement has to be taught.
 3. **Free courses are everywhere.** What's missing is a small group, local examples, and someone checking that the work got done.
 4. **Cover everything with a library, not with lectures.** Teach six jobs well, and give learners a library of tasks to pick from.
@@ -17,15 +17,17 @@ check a number at its source before quoting it in public. Each finding is marked
 
 ### People have tried it, few have built it into their work
 - 88% of Nigerian adults surveyed have used an AI chatbot, against 62% globally. 93% have used it to learn. (Google and Ipsos; **fair**) [1][2]
-- Only about 9% of small businesses in Nigeria and South Africa are said to have built AI into daily work. (**weak**: the study behind it
-  seems to have had only 160 respondents across the Middle East, Turkey and Africa) [3][4]
-- The two numbers measure different people. The gap between them is a reasonable guess, not a measured fact.
+- **Don't use the "only 9% of Nigerian small businesses have built AI into their work" figure**, though many articles do. It comes from a survey of 1,600
+  leaders in 28 countries, with only 160 from the Middle East, Turkey and Africa together. Outside the US it covered organisations with 100 to 499 staff. [3][4]
+- So we don't have a good number for how many small Nigerian businesses get real value from AI. The interviews below matter more.
 
 ### Advice from AI can hurt
 - 640 small business owners in Kenya took part in a randomised trial. Half got an AI mentor on WhatsApp. **On average, sales and profit didn't
   change.** Businesses already doing well gained about 15%. Those doing badly fell by about 8%. (**strong**, though it used 2023 tools) [5][6]
-- Both groups asked similar questions and got similar advice. The difference was **which advice they chose and how they used it**. [5]
-- For us: start with tasks that are easy to check, such as writing, sorting and summarising. Teach "should I follow this?" as a skill.
+- Why? The researchers' accounts differ. The Berkeley summary says struggling owners brought harder problems, such as drought or no capital [6]. The
+  published paper says the questions and advice were similar, and the difference was **which advice owners chose and how they used it** [5].
+- For us: start with tasks that are easy to check, such as writing, sorting and summarising. Teach "should I follow this?" as a
+  skill. Be honest that AI won't fix a lack of capital or customers.
 
 ### Writing and office tasks are where time is saved
 - In an experiment with office workers, writing tasks took about 40% less time and quality rose by 18%. (**strong**, but in the US and not with
@@ -62,16 +64,17 @@ Teach learners to test in their customers' language before trusting it.
 
 | Who | Price | What it is |
 | --- | --- | --- |
-| HP LIFE with UpSkill Universe | Free | Self-paced courses for 55,000 businesses in Nigeria and South Africa. Only 5,000 get live sessions [4] |
+| HP LIFE with UpSkill Universe | Free | At least three self-paced courses each, for 55,000 businesses in Nigeria and South Africa. 5,000 get 90-minute live sessions, and 50 get a bootcamp [4] |
 | Google AI Essentials | $49 | Five modules: basics, productivity, prompting, responsible use, staying current [15] |
 | Google AI for Small Businesses | Free offer, reported to close in December 2026 | A certificate and trial tools for verified businesses [15] |
 | OpenAI small business program | Free | Webinars and guides on accounting, marketing and online selling [16] |
 | 3MTT | Free | Government tech training, not aimed at business owners [17] |
-| Ihifix, 4 weeks | ₦75,000 online | ChatGPT and no-code automation [17] |
+| Ihifix, 4 weeks | From ₦80,000 online | Live classes on ChatGPT, marketing, business data and no-code automation, with a project each week [17] |
 | EvolveHQ, 6 weeks | ₦100,000 | No-code automation [17] |
 | Rekrut, 2 days | ₦200,000 | ChatGPT in person, in Lagos [17] |
 
-**Where Akada Labs fits:** we can't beat free on content. We can win on finishing: a small group, real work from their own business every week,
+**Where Akada Labs fits:** we can't beat free on content. Ihifix also promises practical, no-code projects for
+Nigerian businesses, so "practical" alone won't set us apart. We can win on price and on finishing: a small group, real work from their own business every week,
 Nigerian examples, and a person who checks it. Published completion rates for the free programmes weren't found.
 
 ## The course we'd build
@@ -115,7 +118,7 @@ target, not a benchmark.
 
 ## Fee
 Keep it a commitment fee for the first group: ₦2,500 for working people and business owners, ₦1,000 for everyone else, with the same waiver. Similar paid
-courses charge ₦75,000 and up, so there's room to rethink later, once there are results to show.
+courses charge about ₦80,000 and up, so there's room to rethink later, once there are results to show.
 
 ## Still to find out
 Ask 10 to 15 business owners, before writing lessons:
